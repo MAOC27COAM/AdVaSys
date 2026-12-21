@@ -45,6 +45,7 @@ function AttendanceScanner({ activeCycleId, session, onBack }) {
     modality: 'ALL',
     group: 'ALL',
   });
+  const [soundPreferences, setSoundPreferences] = useState({ debtSoundEnabled: true, debtSoundUrl: '' });
 
   const pendingRef = useRef([]);
   const presentRef = useRef([]);
@@ -74,6 +75,44 @@ function AttendanceScanner({ activeCycleId, session, onBack }) {
 
     loadInitialData(activeFilters);
   }, [session, activeCycleId, activeFilters]);
+
+  useEffect(() => {
+    let active = true;
+    const refreshPreferences = () => attendanceService.getPreferences()
+      .then((preferences) => { if (active) setSoundPreferences(preferences); })
+      .catch(() => {});
+    refreshPreferences();
+    const intervalId = setInterval(refreshPreferences, 30000);
+    return () => { active = false; clearInterval(intervalId); };
+  }, [session?.id]);
+
+  useEffect(() => {
+    if (!session?.id || !activeCycleId) return undefined;
+    let active = true;
+    const syncRecords = async () => {
+      try {
+        const records = await attendanceService.getSessionDetails(session.id, activeCycleId);
+        if (!active) return;
+        const roster = [...pendingRef.current, ...presentRef.current];
+        const studentsById = new Map(roster.map((student) => [student.id, student]));
+        const recordsById = new Map(records.map((record) => [record.userId, record]));
+        const present = [...recordsById.entries()]
+          .filter(([, record]) => record.status === 'PRESENT' || record.status === 'LATE')
+          .map(([userId, record]) => ({
+            ...studentsById.get(userId),
+            attendanceStatus: record.status,
+          }))
+          .filter((student) => student.id);
+        const presentIds = new Set(present.map((student) => student.id));
+        setPresentStudents(present);
+        setPendingStudents(roster.filter((student) => !presentIds.has(student.id)));
+      } catch {
+        // Una consulta fallida no interrumpe el registro local de asistencia.
+      }
+    };
+    const intervalId = setInterval(syncRecords, 10000);
+    return () => { active = false; clearInterval(intervalId); };
+  }, [session?.id, activeCycleId]);
 
   const loadInitialData = async (filterValues) => {
     try {
@@ -121,6 +160,12 @@ function AttendanceScanner({ activeCycleId, session, onBack }) {
         session.id
       );
 
+      if (result?.message === 'La asistencia para este usuario ya fue registrada en esta sesion.') {
+        setNotification('Ya registrado');
+        setTimeout(() => setNotification(''), 500);
+        return false;
+      }
+
       const currentValue = String(identifierValue);
       const student = pendingRef.current.find((item) => {
         const comparableValue = identifierType === 'userId' ? String(item.id) : String(item.documentId);
@@ -135,14 +180,8 @@ function AttendanceScanner({ activeCycleId, session, onBack }) {
           })
         );
         setPresentStudents((prev) => [{ ...student, attendanceStatus: targetStatus }, ...prev]);
-        playAttendanceBeep();
+        playAttendanceBeep(result?.paymentStatus?.estadoCobro || 'PUNTUAL', soundPreferences);
         return true;
-      }
-
-      if (result?.message === 'La asistencia para este usuario ya fue registrada en esta sesion.') {
-        setNotification('Ya registrado');
-        setTimeout(() => setNotification(''), 500);
-        return false;
       }
 
       return false;

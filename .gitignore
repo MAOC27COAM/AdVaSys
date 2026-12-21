@@ -51,3 +51,5 @@ backend/prisma.config.ts.bak
 # Sistema operativo
 Thumbs.db
 .DS_Store
+
+wa-service/auth_info/

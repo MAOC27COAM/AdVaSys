@@ -1,5 +1,6 @@
 const prisma = require('../utils/prismaClient');
 const paymentService = require('./paymentService');
+const { refreshEnrollmentStatus } = require('./paymentCollectionService');
 const { assertCycleIsOperable } = require('../utils/cyclePeriod');
 
 module.exports = {
@@ -176,6 +177,8 @@ module.exports = {
           }));
           await tx.paymentInstallment.createMany({ data: installmentData });
         }
+
+        await refreshEnrollmentStatus(tx, enrollmentId);
       }
 
       return updatedEnrollment;

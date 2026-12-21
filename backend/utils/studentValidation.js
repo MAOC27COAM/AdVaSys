@@ -1,5 +1,6 @@
 const EIGHT_DIGIT_DNI_REGEX = /^\d{8}$/;
 const NUMERIC_REGEX = /^\d+$/;
+const { validateGuardianPhonePE } = require('./guardianPhone');
 
 const trimToNull = (value) => {
   if (value === null || value === undefined) {
@@ -82,9 +83,9 @@ const normalizeStudentProfileData = (studentProfileData = {}) => ({
   })(),
   schoolOfOrigin: normalizeUppercaseText(studentProfileData.schoolOfOrigin),
   guardianName: normalizeUppercaseText(studentProfileData.guardianName),
-  guardianPhone: validateOptionalNumericField(
+  guardianPhone: validateGuardianPhonePE(
     studentProfileData.guardianPhone,
-    'El celular del apoderado'
+    { required: true }
   ),
   group: trimToNull(studentProfileData.group),
   section: trimToNull(studentProfileData.section),

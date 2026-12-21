@@ -1,4 +1,15 @@
 const attendanceService = require('../services/attendanceService');
+const { enqueueRecord } = require('../services/notificationDispatcher');
+const configService = require('../services/configService');
+
+const getAttendancePreferences = async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store');
+    res.json(await configService.getAttendancePreferences());
+  } catch (error) {
+    next(error);
+  }
+};
 
 const getStudentListForAttendance = async (req, res, next) => {
   try {
@@ -53,6 +64,14 @@ const recordAttendance = async (req, res, next) => {
       status,
       sessionId
     );
+    // V1 WhatsApp manual: fire-and-forget, nunca bloquea el 201 del scanner
+    if (result?.created && result?.record?.userId && result?.record?.sessionId) {
+      enqueueRecord({
+        sessionId: result.record.sessionId,
+        userId: result.record.userId,
+        status: result.record.status,
+      }).catch(() => {});
+    }
     res.status(201).json(result);
   } catch (error) {
     if (
@@ -79,9 +98,18 @@ const endAttendanceProcess = async (req, res, next) => {
 
     if (missingStudentIds && missingStudentIds.length > 0) {
       await Promise.all(
-        missingStudentIds.map((userId) =>
-          attendanceService.recordAttendance('userId', userId, 'ABSENT', id)
-        )
+        missingStudentIds.map(async (userId) => {
+          const r = await attendanceService.recordAttendance('userId', userId, 'ABSENT', id);
+          // V1 WhatsApp: notificar FALTA al cierre (fire-and-forget)
+          if (r?.created && r?.record?.userId) {
+            await enqueueRecord({
+              sessionId: id,
+              userId: r.record.userId,
+              status: 'ABSENT',
+            }).catch(() => {});
+          }
+          return r;
+        })
       );
     }
 
@@ -330,6 +358,7 @@ const exportPuzzleToExcel = async (req, res, next) => {
 };
 
 module.exports = {
+  getAttendancePreferences,
   getStudentListForAttendance,
   recordAttendance,
   checkMatriculadorRole,

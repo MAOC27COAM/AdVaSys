@@ -2,6 +2,7 @@ const prisma = require('../utils/prismaClient');
 const { assertCycleIsOperable } = require('../utils/cyclePeriod');
 const { normalizeReceiptNumber, validateDocumentId } = require('../utils/studentValidation');
 const { getLimaTimeLabel, groupByLimaDay } = require('../utils/dateGrouping');
+const { refreshEnrollmentStatus } = require('./paymentCollectionService');
 
 const roundMoney = (value) => parseFloat(Number(value || 0).toFixed(2));
 
@@ -14,17 +15,20 @@ const parsePositiveInt = (value, label) => {
 };
 
 const parseAmount = (value, label) => {
-  if (value === null || value === undefined || value === '') {
+  if (value === null || value === undefined || String(value).trim() === '') {
     return null;
   }
 
-  const parsed = parseFloat(value);
-  if (Number.isNaN(parsed)) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
     throw new Error(`${label} invalido.`);
   }
 
   return parsed;
 };
+
+const toCents = (value) => Math.round(Number(value || 0) * 100);
+const hasMoreThanTwoDecimals = (value) => Math.abs(Number(value) * 100 - toCents(value)) > 1e-7;
 
 const buildInstallmentsData = (agreementType, installments, totalAmount, paymentAgreementId) => {
   if (Array.isArray(installments) && installments.length > 0) {
@@ -45,15 +49,18 @@ const buildInstallmentsData = (agreementType, installments, totalAmount, payment
 
   if (agreementType === 'MONTHLY_INSTALLMENTS' && totalAmount > 0) {
     const numMonths = 3;
-    const monthlyAmount = parseFloat((totalAmount / numMonths).toFixed(2));
+    const totalCents = toCents(totalAmount);
+    const baseInstallmentCents = Math.floor(totalCents / numMonths);
+    const remainderCents = totalCents - baseInstallmentCents * numMonths;
 
     return Array.from({ length: numMonths }, (_, index) => {
       const dueDate = new Date();
       dueDate.setMonth(dueDate.getMonth() + index + 1);
+      const installmentCents = baseInstallmentCents + (index === 0 ? remainderCents : 0);
 
       return {
         dueDate,
-        amount: monthlyAmount,
+        amount: parseFloat((installmentCents / 100).toFixed(2)),
         paymentAgreementId,
       };
     });
@@ -90,11 +97,51 @@ const validatePaymentAgreementData = (paymentAgreementData) => {
   if (initialPaymentAmount > totalAmount) {
     throw new Error('El monto inicial no puede ser mayor al monto total.');
   }
+  if (hasMoreThanTwoDecimals(totalAmount) || hasMoreThanTwoDecimals(initialPaymentAmount)) {
+    throw new Error('Los montos deben tener como máximo dos decimales.');
+  }
+
+  const currentPendingAmount = parseFloat((totalAmount - initialPaymentAmount).toFixed(2));
+  if (agreementType === 'SINGLE_PAYMENT' && currentPendingAmount > 0) {
+    throw new Error('El acuerdo de pago único requiere cancelar el monto total. Registre el saldo como pago inicial o seleccione cuotas personalizadas.');
+  }
+  if (agreementType !== 'CUSTOM_PARTS' && installments.length > 0) {
+    throw new Error('Las cuotas ingresadas solo corresponden al acuerdo personalizado.');
+  }
+
+  if (agreementType === 'CUSTOM_PARTS') {
+    if (installments.length === 0 && currentPendingAmount > 0) {
+      throw new Error('Agregue al menos una cuota para el acuerdo personalizado.');
+    }
+
+    const normalizedInstallments = installments.map((installment, index) => {
+      const amount = parseAmount(installment.amount, `Monto de cuota ${index + 1}`);
+      const dueDateValue = String(installment.dueDate || '');
+      const dueDate = new Date(`${dueDateValue}T00:00:00.000Z`);
+      if (amount === null || amount <= 0 || !Number.isFinite(amount)) {
+        throw new Error(`El monto de la cuota ${index + 1} debe ser mayor que 0.`);
+      }
+      if (hasMoreThanTwoDecimals(amount)) {
+        throw new Error(`El monto de la cuota ${index + 1} debe tener como máximo dos decimales.`);
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDateValue)
+        || Number.isNaN(dueDate.getTime())
+        || dueDate.toISOString().slice(0, 10) !== dueDateValue) {
+        throw new Error(`La fecha de vencimiento de la cuota ${index + 1} no es válida.`);
+      }
+      return { amount, dueDate };
+    });
+
+    const installmentsCents = normalizedInstallments.reduce((sum, item) => sum + toCents(item.amount), 0);
+    if (installmentsCents !== toCents(currentPendingAmount)) {
+      throw new Error(`Las cuotas deben sumar exactamente el saldo pendiente de S/ ${currentPendingAmount.toFixed(2)}.`);
+    }
+  }
 
   return {
     totalAmount,
     initialPaymentAmount,
-    currentPendingAmount: parseFloat((totalAmount - initialPaymentAmount).toFixed(2)),
+    currentPendingAmount,
     agreementType,
     receiptNumber,
     installments,
@@ -125,7 +172,7 @@ const createPaymentAgreementForEnrollment = async (tx, {
   const installmentsData = buildInstallmentsData(
     normalized.agreementType,
     normalized.installments,
-    normalized.totalAmount,
+    normalized.currentPendingAmount,
     paymentAgreement.id
   );
 
@@ -147,6 +194,8 @@ const createPaymentAgreementForEnrollment = async (tx, {
       },
     });
   }
+
+  await refreshEnrollmentStatus(tx, cycleEnrollmentId);
 
   return paymentAgreement;
 };
@@ -298,6 +347,8 @@ const registerPayment = async ({
       },
     });
 
+    await refreshEnrollmentStatus(tx, enrollment.id);
+
     return {
       transaction,
       agreement: updatedAgreement,
@@ -369,6 +420,8 @@ const registerDiscount = async ({
         currentPendingAmount: remainingAmount,
       },
     });
+
+    await refreshEnrollmentStatus(tx, enrollment.id);
 
     return {
       transaction,

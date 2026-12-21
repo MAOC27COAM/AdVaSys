@@ -7,6 +7,7 @@ import styles from './UserManager.module.css';
 
 const ALL_COLUMNS = [
   { header: 'Ciclo', key: 'cycleName' },
+  { header: 'F. matrícula', key: 'enrollmentDate' },
   { header: 'Modalidad', key: 'modality' },
   { header: 'Grupo', key: 'group' },
   { header: 'Turno', key: 'schedule' },
@@ -118,6 +119,10 @@ const FILTER_CONFIG = {
     clearValue: [],
   },
   cycleName: {
+    type: 'none',
+    filterKey: null,
+  },
+  enrollmentDate: {
     type: 'none',
     filterKey: null,
   },
@@ -319,6 +324,9 @@ function UserManager() {
 
   const columnRenderers = useMemo(() => ({
     cycleName: (u) => u.cycleName,
+    enrollmentDate: (u) => u.enrollmentDate
+      ? new Date(u.enrollmentDate).toLocaleDateString('es-PE', { timeZone: 'UTC' })
+      : '-',
     modality: (u) => u.modality,
     group: (u) => u.group,
     schedule: (u) => {

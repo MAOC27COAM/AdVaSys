@@ -21,12 +21,21 @@ const gradeRoutes = require('./routes/grades'); // NUEVO: Importar rutas de cali
 const PerfilRoutes = require('./routes/Perfil'); // NUEVO: Importar rutas de perfil
 const paymentRoutes = require('./routes/payments');
 const backupRoutes = require('./routes/backup');
+const configRoutes = require('./routes/config');
 // Importación de middlewares personalizados.
 const { authMiddleware } = require('../middlewares/authMiddleware'); // Middleware para proteger rutas y verificar la autenticación del usuario.
 const PerfilController = require('../controllers/PerfilController');
 
 // Inicialización de la aplicación Express.
 const app = express();
+
+// Desarrollo usa CRA como proxy local; en producción hay un solo salto Nginx → backend.
+// Permitir TRUST_PROXY explícito, sin habilitar `true` (que confiaría en cualquier proxy).
+const configuredTrustProxy = process.env.TRUST_PROXY?.trim();
+const trustProxy = configuredTrustProxy
+  ? (/^\d+$/.test(configuredTrustProxy) ? Number(configuredTrustProxy) : configuredTrustProxy)
+  : (process.env.NODE_ENV === 'production' ? 1 : 'loopback');
+app.set('trust proxy', trustProxy);
 
 const allowedOrigins = (process.env.CORS_ORIGINS || '')
   .split(',')
@@ -53,6 +62,7 @@ app.use(morgan('dev'));                             // Usa el formato 'dev' para
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 600,
+  skip: (req) => req.originalUrl === '/api/attendance' || req.originalUrl.startsWith('/api/attendance/'),
   message: { message: 'Demasiadas solicitudes. Intenta de nuevo en 15 minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
@@ -62,6 +72,7 @@ app.use(globalLimiter);
 app.use(express.json());                            // Middleware nativo de Express para parsear el cuerpo de las peticiones entrantes con formato JSON.
 app.use('/uploads/course-covers', express.static(path.join(__dirname, '..', 'uploads', 'course-covers')));
 app.use('/uploads/profile-pictures', express.static(path.join(__dirname, '..', 'uploads', 'profile-pictures')));
+app.use('/uploads/attendance-sounds', express.static(path.join(__dirname, '..', 'uploads', 'attendance-sounds')));
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
@@ -89,6 +100,7 @@ app.use('/api/grades', gradeRoutes); // NUEVO: Registrar rutas de calificaciones
 app.use('/api/Perfil', PerfilRoutes); // Registrar rutas de perfil
 app.use('/api/payments', paymentRoutes);
 app.use('/api/system/backup', backupRoutes);
+app.use('/api/config', configRoutes);
 
 // Middleware de manejo de errores para capturar y responder a errores de manera uniforme.
 app.use((err, req, res, next) => {

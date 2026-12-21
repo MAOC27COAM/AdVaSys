@@ -1,6 +1,7 @@
 import api from './api';
 
 export const attendanceService = {
+  getPreferences: async () => (await api.get('/attendance/preferences')).data,
   getAllSessions: async (cycleId) => {
     const response = await api.get('/attendance/sessions', {
       params: { cycleId },

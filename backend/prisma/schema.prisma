@@ -41,6 +41,8 @@ model User {
   attendanceRecords   AttendanceRecord[]
   classSessions       ClassSession[]
   receivedPayments    PaymentTransaction[]
+  guardianContacts    GuardianContact[]
+  notificationLogs    NotificationLog[]
 }
 
 model StudentProfile {
@@ -149,6 +151,7 @@ model CycleEnrollment {
   user             User              @relation(fields: [userId], references: [id])
   cycle            Cycle             @relation(fields: [cycleId], references: [id])
   paymentAgreement PaymentAgreement?
+  estadoCobro      EstadoCobroAlumno?
 
   @@unique([userId, cycleId])
 }
@@ -188,6 +191,26 @@ model PaymentTransaction {
   receivedById              Int
   paymentAgreement          PaymentAgreement       @relation(fields: [paymentAgreementId], references: [id], onDelete: Cascade)
   receivedBy                User                   @relation(fields: [receivedById], references: [id])
+}
+
+model EstadoCobroAlumno {
+  id                Int                   @id @default(autoincrement())
+  cycleEnrollmentId Int                   @unique
+  estadoCobro       EstadoCobro            @default(PUNTUAL)
+  fechaProximoPago  DateTime?
+  evaluadoAt        DateTime              @default(now())
+  cycleEnrollment  CycleEnrollment       @relation(fields: [cycleEnrollmentId], references: [id], onDelete: Cascade)
+
+  @@index([estadoCobro])
+}
+
+model PaymentCollectionJobRun {
+  id          Int       @id @default(autoincrement())
+  slot        String    @unique
+  status      String    @default("RUNNING")
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+  error       String?
 }
 
 // --- MODELOS DE SIMULACRO ACTUALIZADOS ---
@@ -280,6 +303,8 @@ model AttendanceRecord {
   user      User             @relation(fields:[userId],references:[id])
   session AttendanceSession? @relation(fields:[sessionId],references:[id])
 
+  @@unique([userId, sessionId])
+
 }
 
 
@@ -310,6 +335,64 @@ model ClassSession {
   schedule     ClassSchedule @relation(fields: [scheduleId], references: [id])
   course Course @relation(fields: [courseId],references: [id],onDelete: Cascade )
   teacher      User?         @relation(fields: [teacherId], references: [id]) // MODIFICADO
+}
+
+// --- WHATSAPP V1 MANUAL (notificaciones asistencia a apoderados) ---
+model WhatsappSender {
+  id         Int       @id @default(autoincrement())
+  label      String    @default("Principal")
+  phoneE164  String    @unique
+  active     Boolean   @default(false)
+  warmedUpAt DateTime?
+  banCount   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model GuardianContact {
+  id                 Int       @id @default(autoincrement())
+  phoneE164          String
+  phoneDigits        String
+  studentId          Int
+  source             String    @default("MATRICULA")
+  optInAt            DateTime?
+  verifiedManuallyBy Int?
+  verifiedManuallyAt DateTime?
+  optOutAt           DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  student            User      @relation(fields: [studentId], references: [id])
+
+  @@unique([phoneE164, studentId])
+  @@index([phoneE164])
+  @@index([studentId])
+}
+
+model NotificationLog {
+  id           Int       @id @default(autoincrement())
+  sessionId    Int?
+  studentId    Int
+  phoneE164    String
+  tipo         String
+  body         String
+  estado       String    @default("PENDIENTE")
+  intentos     Int       @default(0)
+  error        String?
+  dedupKey     String    @unique
+  scheduledFor DateTime?
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  student      User      @relation(fields: [studentId], references: [id])
+
+  @@index([estado, scheduledFor])
+  @@index([sessionId])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }
 
 // --- ENUMS ---
@@ -363,6 +446,11 @@ enum PaymentTransactionType {
   INITIAL_PAYMENT
   REGULAR_PAYMENT
   DISCOUNT
+}
+
+enum EstadoCobro {
+  PUNTUAL
+  TOCA_COBRAR
 }
 
 // --- NUEVOS ENUMS ---

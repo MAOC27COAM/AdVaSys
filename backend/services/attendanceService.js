@@ -1,4 +1,5 @@
 const prisma = require('../utils/prismaClient');
+const { refreshEnrollmentStatus } = require('./paymentCollectionService');
 
 const parseCycleId = (cycleId) => {
   const parsedCycleId = parseInt(cycleId, 10);
@@ -129,6 +130,11 @@ module.exports = {
         })[sessionType]
       : null;
 
+    const profileWhere = {};
+    if (modalityFilter) profileWhere.modality = modalityFilter;
+    if (groupFilter) profileWhere.group = groupFilter;
+    if (allowedSchedules?.length) profileWhere.schedule = { in: allowedSchedules };
+
     const enrollments = await prisma.cycleEnrollment.findMany({
       where: {
         cycleId: parseCycleId(cycleId),
@@ -137,6 +143,7 @@ module.exports = {
           role: {
             name: 'student',
           },
+          ...(Object.keys(profileWhere).length > 0 ? { studentProfile: profileWhere } : {}),
         },
       },
       select: {
@@ -166,14 +173,7 @@ module.exports = {
       },
     });
 
-    return enrollments
-      .map(({ user }) => user)
-      .filter((user) => {
-        const matchesModality = !modalityFilter || user.studentProfile?.modality === modalityFilter;
-        const matchesGroup = !groupFilter || user.studentProfile?.group === groupFilter;
-        const matchesSchedule = !allowedSchedules || allowedSchedules.includes(user.studentProfile?.schedule);
-        return matchesModality && matchesGroup && matchesSchedule;
-      });
+    return enrollments.map(({ user }) => user);
   },
 
   recordAttendance: async (identifierType, identifierValue, status, sessionId) => {
@@ -211,6 +211,7 @@ module.exports = {
 
     if (!user) throw new Error('Usuario no activo o no encontrado.');
 
+    let paymentStatus = null;
     if (session.cycleId) {
       const enrollment = await prisma.cycleEnrollment.findUnique({
         where: {
@@ -219,11 +220,16 @@ module.exports = {
             cycleId: session.cycleId,
           },
         },
+        select: {
+          id: true,
+          estadoCobro: { select: { estadoCobro: true, fechaProximoPago: true, evaluadoAt: true } },
+        },
       });
 
       if (!enrollment) {
         throw new Error('El estudiante no pertenece al ciclo activo de la sesion.');
       }
+      paymentStatus = enrollment.estadoCobro || await refreshEnrollmentStatus(prisma, enrollment.id);
     }
 
     const existingRecord = await prisma.attendanceRecord.findFirst({
@@ -233,30 +239,39 @@ module.exports = {
       },
     });
 
-if (existingRecord) {
-      if (existingRecord.status !== normalizedStatus) {
-        const updatedRecord = await prisma.attendanceRecord.update({
-          where: { id: existingRecord.id },
-          data: { status: normalizedStatus, timestamp: new Date() },
-        });
-        return { record: updatedRecord, message: 'Estado de asistencia actualizado.' };
-      }
-
+    if (existingRecord) {
       return {
         record: existingRecord,
+        paymentStatus,
         message: 'La asistencia para este usuario ya fue registrada en esta sesion.',
+        created: false,
       };
     }
 
-    const newRecord = await prisma.attendanceRecord.create({
-      data: {
-        userId: user.id,
-        sessionId: parsedSessionId,
-        status: normalizedStatus,
-      },
-    });
+    let newRecord;
+    try {
+      newRecord = await prisma.attendanceRecord.create({
+        data: {
+          userId: user.id,
+          sessionId: parsedSessionId,
+          status: normalizedStatus,
+        },
+      });
+    } catch (error) {
+      if (error.code !== 'P2002') throw error;
+      const concurrentRecord = await prisma.attendanceRecord.findFirst({
+        where: { userId: user.id, sessionId: parsedSessionId },
+      });
+      if (!concurrentRecord) throw error;
+      return {
+        record: concurrentRecord,
+        paymentStatus,
+        message: 'La asistencia para este usuario ya fue registrada en esta sesion.',
+        created: false,
+      };
+    }
 
-    return { record: newRecord, message: 'Asistencia registrada exitosamente.' };
+    return { record: newRecord, paymentStatus, message: 'Asistencia registrada exitosamente.', created: true };
   },
 
   getAttendanceHistoryForUser: async (userId) => {

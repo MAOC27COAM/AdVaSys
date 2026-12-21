@@ -17,6 +17,7 @@ import PaymentStudentDetail from './components/Modulo_Pagos/PaymentStudentDetail
 //nuevo cruta para el modulo de perfil
 import PerfilModule from './components/Modulo_Perfil/ModulePerfil'; // Ajusta la ruta de la carpeta
 import BackupPanel from './components/Modulo_Sistema/BackupPanel';
+import ConfigModule from './components/Modulo_Configuracion/ConfigModule';
 
 
 function App() {
@@ -52,6 +53,7 @@ function App() {
           {/* esta es la ruta para el el perfil del ususario */}
           <Route path="perfil" element={<PerfilModule />} />
           <Route path="backup" element={<BackupPanel />} />
+          <Route path="configuracion" element={<ConfigModule />} />
           
         </Route>
 

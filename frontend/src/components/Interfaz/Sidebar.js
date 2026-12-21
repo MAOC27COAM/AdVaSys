@@ -118,6 +118,15 @@ function Sidebar({ userRole, isOpen, onClose }) {
             </li>
           )}
 
+          {(isAdmin || iskami) && (
+            <li>
+              <NavLink to="/dashboard/configuracion" className={getNavLinkClass}>
+                <Database size={20} className={styles.navIcon} />
+                <span>Configuración</span>
+              </NavLink>
+            </li>
+          )}
+
           {/* Bloque de enlaces exclusivo para el rol de Administrador y Kami  
           {(isAdmin || iskami )&& (
             <li>

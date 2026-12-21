@@ -11,6 +11,7 @@ const SECCION = ['1', '2', '3', '4', '5', '6'];
 const SCHEDULES = ['TURNO_MANANA', 'TURNO_TARDE', 'TURNO_COMPLETO'];
 const PAYMENT_AGREEMENT_TYPES = ['MONTHLY_INSTALLMENTS', 'CUSTOM_PARTS', 'SINGLE_PAYMENT'];
 const DNI_REGEX = /^\d{8}$/;
+const GUARDIAN_PE_REGEX = /^9\d{8}$/;
 const NUMERIC_REGEX = /^\d*$/;
 const PROFILE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_PROFILE_IMAGE_MB = 1;
@@ -43,6 +44,7 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
       agreementType: '',
       installments: [],
     },
+    whatsappOptIn: false,
   });
 
   const [loading, setLoading] = useState(false);
@@ -138,7 +140,7 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
     let nextValue = value;
 
     if (name === 'guardianPhone') {
-      nextValue = normalizeNumericValue(value);
+      nextValue = normalizeNumericValue(value, 9);
     }
 
     setFormData((current) => ({
@@ -249,11 +251,12 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
         throw new Error('El DNI debe contener exactamente 8 digitos numericos.');
       }
 
-      if (
-        formData.studentProfileData.guardianPhone &&
-        !NUMERIC_REGEX.test(formData.studentProfileData.guardianPhone)
-      ) {
-        throw new Error('El celular del apoderado solo admite valores numericos.');
+      if (!GUARDIAN_PE_REGEX.test((formData.studentProfileData.guardianPhone || '').trim())) {
+        throw new Error('El celular del apoderado es obligatorio: 9 dígitos y empezar en 9.');
+      }
+
+      if (!formData.whatsappOptIn) {
+        throw new Error('Debe marcar la autorización de notificaciones WhatsApp del apoderado.');
       }
 
       if (
@@ -268,6 +271,12 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
       if (!isEditing) {
         const totalAmount = parseFloat(formData.paymentAgreementData.totalAmount || 0);
         const initialPaymentAmount = parseFloat(formData.paymentAgreementData.initialPaymentAmount || 0);
+        const pendingAmount = Math.round((totalAmount - initialPaymentAmount) * 100);
+        const agreementType = formData.paymentAgreementData.agreementType;
+
+        if ([totalAmount, initialPaymentAmount].some((amount) => Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-7)) {
+          throw new Error('Los montos deben tener como máximo dos decimales.');
+        }
 
         if (initialPaymentAmount < 0) {
           throw new Error('El monto inicial no puede ser negativo.');
@@ -275,6 +284,31 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
 
         if (initialPaymentAmount > totalAmount) {
           throw new Error('El monto inicial no puede ser mayor al monto total.');
+        }
+
+        if (agreementType === 'SINGLE_PAYMENT' && pendingAmount > 0) {
+          throw new Error('El acuerdo de pago único requiere cancelar el monto total. Registre el saldo como pago inicial o seleccione cuotas personalizadas.');
+        }
+
+        if (agreementType === 'CUSTOM_PARTS') {
+          const installments = formData.paymentAgreementData.installments || [];
+          if (!installments.length && pendingAmount > 0) throw new Error('Agregue al menos una cuota para el acuerdo personalizado.');
+          const installmentsCents = installments.reduce((sum, installment, index) => {
+            const amount = Number(installment.amount);
+            if (!installment.dueDate || !Number.isFinite(Date.parse(`${installment.dueDate}T00:00:00`))) {
+              throw new Error(`Ingrese una fecha válida para la cuota ${index + 1}.`);
+            }
+            if (!Number.isFinite(amount) || amount <= 0) {
+              throw new Error(`El monto de la cuota ${index + 1} debe ser mayor que 0.`);
+            }
+            if (Math.abs(amount * 100 - Math.round(amount * 100)) > 1e-7) {
+              throw new Error(`El monto de la cuota ${index + 1} debe tener como máximo dos decimales.`);
+            }
+            return sum + Math.round(amount * 100);
+          }, 0);
+          if (installmentsCents !== pendingAmount) {
+            throw new Error(`Las cuotas deben sumar exactamente el saldo pendiente de S/ ${(pendingAmount / 100).toFixed(2)}.`);
+          }
         }
       }
 
@@ -425,15 +459,28 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
                   <input type="text" id="guardianName" name="guardianName" value={formData.studentProfileData.guardianName} onChange={handleStudentProfileChange} />
                 </div>
                 <div className={styles['form-group']}>
-                  <label htmlFor="guardianPhone">Celular del apoderado</label>
+                  <label htmlFor="guardianPhone">Celular del apoderado * (9 dígitos, empieza en 9)</label>
                   <input
                     type="text"
                     id="guardianPhone"
                     name="guardianPhone"
                     inputMode="numeric"
+                    maxLength="9"
                     value={formData.studentProfileData.guardianPhone}
                     onChange={handleStudentProfileChange}
+                    required
                   />
+                </div>
+                <div className={styles['form-group']}>
+                  <label htmlFor="whatsappOptIn">
+                    <input
+                      type="checkbox"
+                      id="whatsappOptIn"
+                      checked={Boolean(formData.whatsappOptIn)}
+                      onChange={(e) => setFormData((c) => ({ ...c, whatsappOptIn: e.target.checked }))}
+                    />
+                    {' '}Autorizo notificaciones WhatsApp de asistencia al N° del apoderado (Ley 29733).
+                  </label>
                 </div>
                 {showGroupField && (
                   <div className={styles['form-group']}>
@@ -492,6 +539,7 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
                 {formData.paymentAgreementData.agreementType === 'CUSTOM_PARTS' && (
                   <div className={styles['installments-section']}>
                     <h4>Cuotas Personalizadas</h4>
+                    <p>Saldo pendiente: S/ {Math.max(0, Number(formData.paymentAgreementData.totalAmount || 0) - Number(formData.paymentAgreementData.initialPaymentAmount || 0)).toFixed(2)} · Cuotas ingresadas: S/ {(formData.paymentAgreementData.installments || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0).toFixed(2)}</p>
                     <div className={styles['installments-list']}>
                       {formData.paymentAgreementData.installments.map((installment, index) => (
                         <div key={index} className={styles['installment-item']}>
@@ -501,7 +549,7 @@ function EnrollmentForm({ onClose, onSuccess, cycleId, studentData, cycleClosed 
                           </div>
                           <div className={styles['form-group']}>
                             <label>Monto</label>
-                            <input type="number" name="amount" value={installment.amount} onChange={(event) => handleInstallmentChange(index, event)} required />
+                            <input type="number" name="amount" value={installment.amount} onChange={(event) => handleInstallmentChange(index, event)} min="0.01" step="0.01" required />
                           </div>
                           <button type="button" onClick={() => removeInstallment(index)} className={styles['remove-installment-button']} title="Eliminar cuota">×</button>
                         </div>

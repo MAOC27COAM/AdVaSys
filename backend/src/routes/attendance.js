@@ -3,8 +3,19 @@ const express = require('express');
 const router = express.Router();
 const { authMiddleware } = require('../../middlewares/authMiddleware');
 const attendanceController = require('../../controllers/attendanceController');
+const rateLimit = require('express-rate-limit');
 
+const attendanceLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 1800,
+  message: { error: 'Se alcanzó el límite de solicitudes de asistencia. Espera un momento.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+router.use(attendanceLimiter);
 router.use(authMiddleware);
+router.get('/preferences', attendanceController.checkMatriculadorRole, attendanceController.getAttendancePreferences);
 
 // Middleware para verificar rol (Matriculador o Admin)
 const checkMatriculadorRole = attendanceController.checkMatriculadorRole;

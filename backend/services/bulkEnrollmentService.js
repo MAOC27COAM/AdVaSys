@@ -3,6 +3,7 @@ const prisma = require('../utils/prismaClient');
 const studentService = require('./studentService');
 const paymentService = require('./paymentService');
 const { assertCycleIsOperable } = require('../utils/cyclePeriod');
+const { evaluateGuardianCoverage } = require('../utils/guardianPhone');
 const {
   normalizeEmail,
   normalizeStudentProfileData,
@@ -185,16 +186,44 @@ const normalizeImportRow = (raw) => {
     profilePictureUrl: '',
   });
 
-  const studentProfileData = normalizeStudentProfileData({
-    modality: normalizeModality(raw.modalidad),
-    schedule: normalizeSchedule(raw.turno),
-    age: parseOptionalAge(raw.edad),
-    schoolOfOrigin: raw.colegio,
-    guardianName: raw.apoderado,
-    guardianPhone: raw.celular_apoderado,
-    group: normalizeGroup(raw.grupo),
-    section: trimToNull(raw.seccion),
-  });
+  const studentProfileData = (() => {
+    try {
+      return {
+        ...normalizeStudentProfileData({
+          modality: normalizeModality(raw.modalidad),
+          schedule: normalizeSchedule(raw.turno),
+          age: parseOptionalAge(raw.edad),
+          schoolOfOrigin: raw.colegio,
+          guardianName: raw.apoderado,
+          guardianPhone: raw.celular_apoderado,
+          group: normalizeGroup(raw.grupo),
+          section: trimToNull(raw.seccion),
+        }),
+        whatsappCoverage: 'CON_COBERTURA',
+        whatsappCoverageReason: 'OK',
+      };
+    } catch (error) {
+      // V1 manual: teléfono apoderado inválido NO bloquea masiva → advertencia
+      if (String(error.message || '').includes('celular del apoderado')) {
+        const coverage = evaluateGuardianCoverage(raw.celular_apoderado);
+        const { normalizeUppercaseText } = require('../utils/studentValidation');
+        return {
+          modality: normalizeModality(raw.modalidad),
+          schedule: normalizeSchedule(raw.turno),
+          age: parseOptionalAge(raw.edad),
+          schoolOfOrigin: normalizeUppercaseText(raw.colegio),
+          guardianName: normalizeUppercaseText(raw.apoderado),
+          guardianPhone: null,
+          group: normalizeGroup(raw.grupo),
+          section: trimToNull(raw.seccion),
+          guardianPhoneRaw: trimToNull(raw.celular_apoderado),
+          whatsappCoverage: 'SIN_COBERTURA',
+          whatsappCoverageReason: coverage.reason,
+        };
+      }
+      throw error;
+    }
+  })();
 
   const paymentAgreementData = {
     receiptNumber: trimToNull(raw.numero_recibo) || '',

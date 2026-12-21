@@ -173,7 +173,19 @@ module.exports = {
       await assertCycleIsOperable(tx, parsedCycleId);
 
       const normalizedUserData = normalizeUserData(userData);
-      const normalizedStudentProfileData = normalizeStudentProfileData(studentProfileData);
+      // V1 WhatsApp manual: filas SIN_COBERTURA (masiva en advertencia) no re-validan
+      // el teléfono obligatorio; se persiste guardianPhone=null para recaptación.
+      const isSinCobertura = studentProfileData?.whatsappCoverage === 'SIN_COBERTURA';
+      const { whatsappCoverage, whatsappCoverageReason, guardianPhoneRaw, ...profileForValidation } = studentProfileData || {};
+      const normalizedStudentProfileData = isSinCobertura
+        ? (() => {
+            const { guardianPhone: _omit, ...rest } = normalizeStudentProfileData({
+              ...profileForValidation,
+              guardianPhone: '900000000',
+            });
+            return { ...rest, guardianPhone: null };
+          })()
+        : normalizeStudentProfileData(studentProfileData);
       const normalizedEmail = normalizeEmail(normalizedUserData.email);
 
       const existingUserByDni = await tx.user.findUnique({
@@ -265,6 +277,30 @@ module.exports = {
             userId: targetUser.id,
           },
         });
+      }
+
+      // V1 WhatsApp manual: vínculo apoderado (opt-in en matrícula).
+      // SIN_COBERTURA → no se crea vínculo; queda pendiente de recaptación.
+      if (normalizedStudentProfileData.guardianPhone) {
+        const { toE164PE } = require('../utils/guardianPhone');
+        const phoneE164 = toE164PE(normalizedStudentProfileData.guardianPhone);
+        if (phoneE164) {
+          await tx.guardianContact.upsert({
+            where: {
+              phoneE164_studentId: { phoneE164, studentId: targetUser.id },
+            },
+            update: { optInAt: new Date(), optOutAt: null },
+            create: {
+              phoneE164,
+              phoneDigits: normalizedStudentProfileData.guardianPhone,
+              studentId: targetUser.id,
+              source: 'MATRICULA',
+              optInAt: new Date(),
+              verifiedManuallyBy: receivedById || null,
+              verifiedManuallyAt: new Date(),
+            },
+          });
+        }
       }
 
       const cycleEnrollment = await tx.cycleEnrollment.create({

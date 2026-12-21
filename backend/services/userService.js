@@ -157,6 +157,7 @@ const mapEnrollmentToRow = (enrollment) => ({
   userId: enrollment.user.id,
   cycleEnrollmentId: enrollment.id,
   cycleName: enrollment.cycle.name,
+  enrollmentDate: enrollment.enrollmentDate,
   modality: enrollment.user.studentProfile?.modality || 'N/A',
   group: enrollment.user.studentProfile?.group || 'N/A',
   schedule: enrollment.user.studentProfile?.schedule || 'N/A',
