@@ -3,14 +3,11 @@
 ───────────────────────────────────────────── */
 
 .card {
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 22px;
-  padding: 22px;
-  backdrop-filter: blur(14px);
-  box-shadow:
-    0 10px 34px rgba(0, 0, 0, 0.34),
-    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
@@ -106,23 +103,18 @@
 /* ─── Header tabla ─── */
 
 .miniStudentsTable thead {
-  background:
-    linear-gradient(
-      135deg,
-      rgba(59, 130, 246, 0.10) 0%,
-      rgba(15, 23, 42, 0.18) 100%
-    );
+  background: #0f172a;
 }
 
 .miniStudentsTable th {
-  padding: 15px 18px;
+  padding: 13px 16px;
   text-align: left;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.7px;
-  color: #93c5fd;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }
 
@@ -149,27 +141,13 @@
 }
 
 .miniTableRow:hover {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(59, 130, 246, 0.08) 0%,
-      rgba(255, 255, 255, 0.015) 100%
-    );
-  transform: translateY(-1px);
-  box-shadow:
-    inset 3px 0 0 rgba(96, 165, 250, 0.75);
+  background: rgba(249, 115, 22, 0.06);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 .miniTableRow:focus-visible {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(59, 130, 246, 0.12) 0%,
-      rgba(255, 255, 255, 0.02) 100%
-    );
-  box-shadow:
-    inset 3px 0 0 rgba(96, 165, 250, 1),
-    0 0 0 2px rgba(59, 130, 246, 0.18);
+  background: rgba(249, 115, 22, 0.1);
+  box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
 /* ─── Primera columna ─── */

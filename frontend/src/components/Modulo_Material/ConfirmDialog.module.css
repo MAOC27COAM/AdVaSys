@@ -1,38 +1,40 @@
+/* ConfirmDialog.module.css */
+
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 300;
+  z-index: calc(var(--z-modal) + 50);
   padding: 20px;
 }
 
 .dialog {
-  background: #111827;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
   border-radius: 18px;
   width: 100%;
-  max-width: 400px;
+  max-width: 410px;
   padding: 24px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
-  animation: dialogIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: var(--shadow-lg);
+  animation: dialogIn 0.2s ease-out;
 }
 
 .title {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 700;
-  color: #f3f4f6;
+  color: var(--color-text-primary);
 }
 
 .message {
   margin: 0 0 20px;
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.55;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
 }
 
 .actions {
@@ -43,57 +45,57 @@
 
 .cancelBtn {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #9ca3af;
-  padding: 9px 18px;
-  border-radius: 10px;
-  font-size: 13px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .cancelBtn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #f3f4f6;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-text-primary);
 }
 
 .confirmBtn {
-  background: #f97316;
+  background: var(--color-accent);
   border: none;
-  color: #fff;
-  padding: 9px 18px;
-  border-radius: 10px;
-  font-size: 13px;
+  color: #ffffff;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .confirmBtn:hover {
-  background: #ea6a0a;
+  background: var(--color-accent-dark);
 }
 
 .confirmDanger {
-  background: #dc2626;
+  background: var(--color-error);
   border: none;
-  color: #fff;
-  padding: 9px 18px;
-  border-radius: 10px;
-  font-size: 13px;
+  color: #ffffff;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .confirmDanger:hover {
-  background: #b91c1c;
+  background: #dc2626;
 }
 
 @keyframes dialogIn {
   from {
     opacity: 0;
-    transform: scale(0.94) translateY(8px);
+    transform: scale(0.95) translateY(8px);
   }
   to {
     opacity: 1;

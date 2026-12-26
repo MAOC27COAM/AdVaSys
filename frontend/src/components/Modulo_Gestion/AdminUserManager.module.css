@@ -1,18 +1,21 @@
 .adminUserManager {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 18px;
   width: 100%;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
   animation: fadeIn 0.25s ease;
 }
 
 .title {
   margin: 0;
-  font-size: 1.8rem;
-  color: white;
-  margin-bottom: var(--spacing-xl);
-  border-left: 5px solid #f97316;
-  padding-left: 15px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  border-left: 4px solid var(--color-accent);
+  padding-left: 14px;
+  line-height: 1.25;
 }
 
 .topActionsBar {
@@ -125,10 +128,10 @@
 .tableContainer {
   width: 100%;
   overflow-x: auto;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(8px);
+  border-radius: var(--border-radius-xl);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
 }
 
 .tableContainer::-webkit-scrollbar {
@@ -147,7 +150,7 @@
 }
 
 .userTable thead {
-  background: rgba(255, 255, 255, 0.04);
+  background: #0f172a;
 }
 
 .userTable th {

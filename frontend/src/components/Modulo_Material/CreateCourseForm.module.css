@@ -1,115 +1,94 @@
-/* ─── Contenedor del modal ─── */
+/* CreateCourseForm.module.css */
+
 .modalBody {
-  background: #111827;
+  background: var(--color-bg-surface);
   border-radius: 20px;
   overflow: hidden;
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #f3f4f6;
+  color: var(--color-text-primary);
 }
 
-/* ─── Header ─── */
 .modalHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 24px 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px 24px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .modalHeader h3 {
-  font-size: 1.05rem;
+  margin: 0;
+  font-size: 1.12rem;
   font-weight: 700;
-  color: #f3f4f6;
+  color: var(--color-text-primary);
 }
 
 .closeBtn {
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: #9ca3af;
-  width: 30px;
-  height: 30px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  width: 32px;
+  height: 32px;
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
   flex-shrink: 0;
 }
 
 .closeBtn:hover {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--color-error-soft);
+  border-color: rgba(239, 68, 68, 0.35);
   color: #fca5a5;
 }
 
-/* ─── Área scrolleable ─── */
 .scrollArea {
   padding: 20px 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  max-height: 60vh;
+  gap: 16px;
+  max-height: 62vh;
   overflow-y: auto;
 }
 
-.scrollArea::-webkit-scrollbar {
-  width: 4px;
-}
-
-.scrollArea::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.scrollArea::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-}
-
-/* ─── Campos del formulario ─── */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .field label {
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: #9ca3af;
+  color: var(--color-text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.05em;
 }
 
 .field input,
 .field textarea {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: #f3f4f6;
-  border-radius: 10px;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  border-radius: var(--border-radius-md);
   padding: 10px 14px;
-  font-size: 14px;
+  font-size: 0.875rem;
   width: 100%;
   outline: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
-  font-family: inherit;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #4b5563;
-}
-
-.field input:hover,
-.field textarea:hover {
-  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-muted);
 }
 
 .field input:focus,
 .field textarea:focus {
-  border-color: rgba(249, 115, 22, 0.5);
-  background: rgba(249, 115, 22, 0.04);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
 }
 
 .field textarea {
@@ -119,16 +98,15 @@
 }
 
 .inputError {
-  border-color: rgba(239, 68, 68, 0.45) !important;
+  border-color: rgba(239, 68, 68, 0.5) !important;
 }
 
 .errorText {
-  font-size: 11px;
+  font-size: 0.76rem;
   color: #fca5a5;
   margin-top: 2px;
 }
 
-/* ─── Tags de modalidad ─── */
 .tagsGrid {
   display: flex;
   flex-wrap: wrap;
@@ -136,83 +114,75 @@
 }
 
 .tag {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: #9ca3af;
-  padding: 6px 14px;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  padding: 6px 13px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
+  transition: all var(--transition-fast);
 }
 
 .tag:hover {
-  border-color: rgba(249, 115, 22, 0.3);
-  color: #f97316;
-  background: rgba(249, 115, 22, 0.06);
+  border-color: var(--color-accent-border);
+  color: #fdba74;
 }
 
 .tagActive {
-  background: rgba(249, 115, 22, 0.12);
-  border-color: rgba(249, 115, 22, 0.45);
-  color: #f97316;
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: #fdba74;
 }
 
-/* ─── Dropzone ─── */
 .dropzone {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1.5px dashed rgba(255, 255, 255, 0.1);
+  border: 1.5px dashed var(--color-border);
+  background: rgba(11, 17, 32, 0.45);
   border-radius: 12px;
-  padding: 28px 20px;
+  padding: 24px 18px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all var(--transition-fast);
   text-align: center;
 }
 
 .dropzone:hover {
-  border-color: rgba(249, 115, 22, 0.4);
-  background: rgba(249, 115, 22, 0.04);
+  border-color: var(--color-accent-border);
+  background: var(--color-accent-soft);
 }
 
 .dropzoneIcon {
   width: 40px;
   height: 40px;
-  background: rgba(249, 115, 22, 0.12);
-  border: 1px solid rgba(249, 115, 22, 0.2);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 18px;
-  margin-bottom: 4px;
 }
 
 .dropzone span {
-  font-size: 13px;
-  color: #9ca3af;
-}
-
-.dropzone:hover span {
-  color: #f97316;
+  font-size: 0.84rem;
+  color: var(--color-text-secondary);
 }
 
 .dropzoneHint {
-  font-size: 11px !important;
-  color: #4b5563 !important;
+  font-size: 0.74rem !important;
+  color: var(--color-text-muted) !important;
 }
 
-/* ─── Preview de imagen ─── */
 .previewWrap {
   position: relative;
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--color-border);
 }
 
 .previewWrap img {
@@ -226,89 +196,83 @@
   position: absolute;
   top: 8px;
   right: 8px;
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #f3f4f6;
+  background: rgba(11, 17, 32, 0.82);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   padding: 4px 12px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .removeBtn:hover {
-  background: rgba(239, 68, 68, 0.5);
-  border-color: rgba(239, 68, 68, 0.5);
+  background: var(--color-error);
+  border-color: var(--color-error);
 }
 
-/* ─── Mensajes de estado ─── */
 .statusMsg {
   margin: 0 24px 12px;
   padding: 10px 14px;
-  border-radius: 10px;
-  font-size: 13px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.84rem;
 }
 
 .errorMsg {
-  background: rgba(239, 68, 68, 0.08);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
+  background: var(--color-error-soft);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fecaca;
 }
 
 .successMsg {
-  background: rgba(34, 197, 94, 0.08);
-  border: 1px solid rgba(34, 197, 94, 0.25);
-  color: #86efac;
+  background: var(--color-success-soft);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #bbf7d0;
 }
 
-/* ─── Footer ─── */
 .footer {
   display: flex;
   gap: 10px;
   padding: 16px 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .cancelBtn {
   flex: 1;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  color: #9ca3af;
-  padding: 10px;
-  border-radius: 10px;
-  font-size: 13px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-family: inherit;
 }
 
 .cancelBtn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #f3f4f6;
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--color-text-primary);
 }
 
 .submitBtn {
   flex: 2;
-  background: #f97316;
+  background: var(--color-accent);
   border: none;
   color: #ffffff;
-  padding: 10px;
-  border-radius: 10px;
-  font-size: 13px;
+  height: 40px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.25s ease;
-  font-family: inherit;
+  box-shadow: var(--shadow-accent);
+  transition: background var(--transition-fast);
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: #ea6a0a;
-  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.3);
+  background: var(--color-accent-dark);
 }
 
 .submitBtn:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }

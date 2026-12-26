@@ -1,23 +1,199 @@
 /* AttendanceDashboard.module.css */
 
+.createForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sessionInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sessionInput::placeholder {
+  color: var(--color-text-muted);
+}
+
+.sessionInput:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+}
+
+.fullWidthBtn {
+  width: 100%;
+}
+
+.inlineError {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #fca5a5;
+}
+
+.activeList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activeSessionCard {
+  background: rgba(249, 115, 22, 0.06);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--border-radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activeSessionTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.activeSessionName {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+}
+
+.activeSessionTime {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #fdba74;
+}
+
+.activeSessionActions {
+  display: flex;
+  gap: 8px;
+}
+
 .continueBtn {
-    margin-top: 10px;
-    width: 100%;
-    font-size: 0.75rem;
-    font-weight: 600;
-    background: rgba(249, 115, 22, 0.1);
-    color: #f97316;
-    border: 1px solid #f97316;
-    padding: 8px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  flex: 1;
+  height: 34px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--color-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background var(--transition-fast);
 }
 
 .continueBtn:hover {
-    background: #f97316;
-    color: white;
-    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+  background: var(--color-accent-dark);
+}
+
+.iconDeleteBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--color-error-soft);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.iconDeleteBtn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+}
+
+.historyScroll {
+  overflow-y: auto;
+  max-height: 66vh;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dateGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dateBadge {
+  display: inline-flex;
+  width: fit-content;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fdba74;
+  background: var(--color-accent-soft);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pastList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pastSessionRow {
+  width: 100%;
+  background: rgba(11, 17, 32, 0.5);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--border-radius-md);
+  padding: 13px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+}
+
+.pastSessionRow:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-accent-border);
+}
+
+.pastSessionName {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.viewReportLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.pastSessionRow:hover .viewReportLabel {
+  color: #fdba74;
+}
+
+.emptyHint {
+  margin: 0;
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }

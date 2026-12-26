@@ -1,43 +1,48 @@
+/* CustomViewer.module.css */
+
 .overlay {
-  position: absolute; /* Para que no se salga del módulo de material */
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: #0f172a;
+  position: fixed;
+  inset: 0;
+  background: var(--color-bg-canvas);
   display: flex;
   flex-direction: column;
-  z-index: 50;
+  z-index: var(--z-modal);
   overflow: hidden;
 }
 
 .header {
-  height: 60px;
-  background: #1e293b;
-  border-bottom: 1px solid #334155;
+  height: 58px;
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 0 20px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
 .fileName {
-  color: #f1f5f9;
-  font-weight: 500;
-  font-size: 0.95rem;
+  color: var(--color-text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .zoomGroup {
   display: flex;
   align-items: center;
-  background: #0f172a;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   padding: 2px;
 }
@@ -45,58 +50,71 @@
 .zoomGroup button {
   background: transparent;
   border: none;
-  color: #94a3b8;
-  padding: 5px 12px;
+  color: var(--color-text-secondary);
+  padding: 4px 11px;
   cursor: pointer;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
 }
 
-.zoomGroup button:hover { color: #f8fafc; }
+.zoomGroup button:hover {
+  color: var(--color-text-primary);
+}
 
 .zoomText {
-  color: #f1f5f9;
-  font-size: 0.85rem;
-  min-width: 45px;
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  min-width: 46px;
   text-align: center;
 }
 
 .closeBtn {
-  background: #e11d48;
-  border: none;
-  color: white;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  background: var(--color-error-soft);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.closeBtn:hover {
+  background: var(--color-error);
+  color: #ffffff;
+}
+
 .viewerScroll {
   flex: 1;
   overflow: auto;
-  padding: 40px 20px;
+  padding: 28px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
-  background: #020617;
+  gap: 24px;
+  background: #070b14;
 }
 
 .pageWrapper {
   position: relative;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  border-radius: 4px;
-  background: white;
+  box-shadow: var(--shadow-lg);
+  border-radius: 6px;
+  background: #ffffff;
+  max-width: 100%;
 }
 
 .pageNumber {
   position: absolute;
-  right: -50px;
+  right: 10px;
   top: 10px;
-  color: #64748b;
-  font-size: 0.8rem;
+  background: rgba(15, 23, 42, 0.82);
+  color: #f1f5f9;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
 }
 
 .loaderContainer {
@@ -105,19 +123,21 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #94a3b8;
+  color: var(--color-text-secondary);
 }
 
 .spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid #1e293b;
-  border-top: 4px solid #f59e0b; /* Dorado Aduni */
+  width: 38px;
+  height: 38px;
+  border: 3px solid rgba(249, 115, 22, 0.2);
+  border-top-color: var(--color-accent);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin-bottom: 15px;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 14px;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

@@ -1,40 +1,31 @@
 /* ================================================= */
-/* Dashboard.module.css - Inspirado en Login.module.css */
+/* Dashboard.module.css - Shell Principal Unificado  */
 /* ================================================= */
 
-/* ===== CONTENEDOR PRINCIPAL DEL DASHBOARD ===== */
 .dashboardContainer {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   width: 100%;
-  background: url('/public/img_fondo_login.png') center/cover fixed;
+  background-color: var(--color-bg-canvas);
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% -15%,
+    rgba(249, 115, 22, 0.08),
+    transparent
+  );
   position: relative;
 }
 
-/* Capa de overlay para mejor legibilidad */
-.dashboardContainer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(15, 23, 42, 0.85);
-  z-index: 0;
-}
-
-/* ===== HEADER DEL DASHBOARD ===== */
+/* ===== HEADER SUPERIOR ===== */
 .dashboardHeader {
   position: sticky;
   top: 0;
-  z-index: 100;
+  z-index: var(--z-header);
   height: var(--header-height);
-  background: rgba(30, 41, 59, 0.6);
-  backdrop-filter: blur(20px);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  transition: all 0.3s ease;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .headerContent {
@@ -43,140 +34,224 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--spacing-md);
   width: 100%;
-  position: relative;
-  z-index: 1;
 }
 
 .headerLeft {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xl);
+  gap: 12px;
+  min-width: 0;
 }
 
-/* ===== TÍTULO DEL DASHBOARD ===== */
-.dashboardTitle {
-  color: #ff1900;
-  font-size: 2rem;
-  font-weight: 500;
-  margin: 0;
-  text-shadow: 
-    2px 2px 0px #652525,
-    -2px -2px 0px #ef1414,
-    0 0 10px rgba(255, 255, 255, 0.7);
-  letter-spacing: 2px;
-}
-
-/* ===== INFORMACIÓN DEL USUARIO ===== */
-.userInfo {
+.brandGroup {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: rgba(30, 41, 59, 0.6);
-  backdrop-filter: blur(10px);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50px;
-  transition: all 0.3s ease;
+  gap: 11px;
 }
 
-.userInfo:hover {
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  transform: translateY(-2px);
+.brandMark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.dashboardTitle {
+  color: var(--color-text-primary);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.brandTag {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ===== SELECTOR GLOBAL DE CICLO ===== */
+.cyclePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 10px 0 12px;
+  background: rgba(249, 115, 22, 0.08);
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  border-radius: var(--border-radius-md);
+  color: var(--color-text-primary);
+}
+
+.cycleIcon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.cycleLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fdba74;
+}
+
+.headerCycleSelect {
+  background: transparent;
+  border: none;
+  color: var(--color-text-primary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  padding-right: 4px;
+  max-width: 170px;
+}
+
+.headerCycleSelect option {
+  background: #162033;
+  color: var(--color-text-primary);
+}
+
+/* ===== CÁPSULA DE USUARIO ===== */
+.userInfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
 }
 
 .userIcon {
-  font-size: 1.25rem;
-  color: rgba(255, 255, 255, 0.9);
-  display: flex;
+  color: var(--color-text-secondary);
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
 }
 
-.userDetails {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.userName {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ===== BADGES DE ROLES ===== */
 .userRole {
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  padding: 3px var(--spacing-sm);
-  border-radius: 12px;
-  display: inline-block;
-  color: rgba(255, 255, 255, 0.9);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
-/* Roles con colores vibrantes */
 .role-admin,
 .role-kami {
-  background: linear-gradient(135deg, #ff1900, #cc1400);
-  box-shadow: 0 2px 8px rgba(255, 25, 0, 0.4);
+  background: rgba(249, 115, 22, 0.16);
+  color: #fdba74;
+  border: 1px solid rgba(249, 115, 22, 0.32);
 }
 
 .role-matriculador {
-  background: linear-gradient(135deg, #7c3aed, #5b21b6);
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.4);
+  background: rgba(124, 58, 237, 0.18);
+  color: #ddd6fe;
+  border: 1px solid rgba(167, 139, 250, 0.32);
 }
 
 .role-teacher {
-  background: linear-gradient(135deg, #3b82f6, #1e40af);
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+  background: rgba(59, 130, 246, 0.16);
+  color: #bfdbfe;
+  border: 1px solid rgba(96, 165, 250, 0.32);
 }
 
 .role-student {
-  background: linear-gradient(135deg, #10b981, #047857);
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+  background: rgba(34, 197, 94, 0.16);
+  color: #bbf7d0;
+  border: 1px solid rgba(74, 222, 128, 0.32);
 }
 
-/* ===== BOTÓN DE LOGOUT ===== */
+/* ===== BOTÓN SALIR ===== */
 .logoutButton {
-  background: var(--color-accent);
-  color: white;
-  border: none;
-  padding: var(--spacing-xs) var(--spacing-lg);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.25);
   border-radius: var(--border-radius-md);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
 }
 
 .logoutButton:hover {
-  background: var(--color-accent-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4);
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #ffffff;
 }
 
-.logoutButton:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+.logoutButton:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
-/* ===== LAYOUT PRINCIPAL ===== */
+/* ===== BOTÓN HAMBURGUESA MÓVIL ===== */
+.mobileMenuBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--border-radius-md);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+/* ===== ÁREA PRINCIPAL ===== */
 .dashboardMain {
   flex: 1;
   display: flex;
+  min-width: 0;
   position: relative;
-  z-index: 1;
 }
 
 .dashboardContentArea {
   flex: 1;
+  min-width: 0;
   padding: var(--spacing-xl);
-  overflow-y: auto;
   min-height: calc(100vh - var(--header-height));
-  position: relative;
-  z-index: 1;
 }
 
 /* ===== ESTADO DE CARGA ===== */
@@ -187,55 +262,23 @@
   align-items: center;
   min-height: 100vh;
   width: 100%;
-  background: url('/public/img_fondo_login.png') center/cover fixed;
-  position: relative;
-}
-
-/* Overlay para loading */
-.loadingContainer::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(15, 23, 42, 0.9);
-  z-index: 0;
+  background: var(--color-bg-canvas);
+  gap: var(--spacing-lg);
 }
 
 .loadingContainer p {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin-top: var(--spacing-lg);
-  position: relative;
-  z-index: 1;
-}
-.mobileMenuBtn {
-  display: none; /* Oculto en PC */
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
-@media (max-width: 768px) {
-  .mobileMenuBtn {
-    display: block; /* Visible solo en móviles */
-    background: transparent;
-    border: none;
-    color: white;
-    padding: 8px;
-    cursor: pointer;
-  }
-}
-/* ===== SPINNER DE CARGA ===== */
 .loadingSpinner {
-  width: 60px;
-  height: 60px;
-  border: 4px solid rgba(124, 58, 237, 0.3);
-  border-top-color: var(--color-primary);
+  width: 46px;
+  height: 46px;
+  border: 3px solid rgba(249, 115, 22, 0.2);
+  border-top-color: var(--color-accent);
   border-radius: 50%;
-  animation: spinner 0.8s linear infinite;
-  position: relative;
-  z-index: 1;
-  box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+  animation: spinner 0.75s linear infinite;
 }
 
 @keyframes spinner {
@@ -244,37 +287,15 @@
   }
 }
 
-/* ===== SCROLLBAR PERSONALIZADA ===== */
-.dashboardContentArea::-webkit-scrollbar {
-  width: 10px;
-}
-
-.dashboardContentArea::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(5px);
-}
-
-.dashboardContentArea::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--color-primary), var(--color-accent));
-  border-radius: var(--border-radius-sm);
-}
-
-.dashboardContentArea::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary-dark);
-}
-
-/* ===== RESPONSIVE - TABLET ===== */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
   .headerContent {
     padding: 0 var(--spacing-lg);
   }
 
-  .headerLeft {
-    gap: var(--spacing-lg);
-  }
-
-  .dashboardTitle {
-    font-size: 1.5rem;
+  .userName,
+  .brandTag {
+    display: none;
   }
 
   .dashboardContentArea {
@@ -283,42 +304,21 @@
 }
 
 @media (max-width: 768px) {
-  .dashboardHeader {
-    height: 60px;
+  .mobileMenuBtn {
+    display: inline-flex;
   }
 
   .headerContent {
     padding: 0 var(--spacing-md);
   }
 
-  .headerLeft {
-    gap: var(--spacing-md);
+  .cycleLabel {
+    display: none;
   }
 
-  .dashboardTitle {
-    font-size: 1.25rem;
-    text-shadow: 
-      1px 1px 0px #652525,
-      -1px -1px 0px #ef1414,
-      0 0 8px rgba(255, 255, 255, 0.6);
-  }
-
-  .userInfo {
-    padding: var(--spacing-xs) var(--spacing-sm);
-  }
-
-  .userIcon {
-    font-size: 1.1rem;
-  }
-
-  .userRole {
-    font-size: 0.7rem;
-    padding: 2px 6px;
-  }
-
-  .logoutButton {
-    padding: var(--spacing-xs) var(--spacing-md);
-    font-size: 0.8125rem;
+  .headerCycleSelect {
+    max-width: 120px;
+    font-size: 0.78rem;
   }
 
   .dashboardContentArea {
@@ -326,110 +326,25 @@
   }
 }
 
-/* ===== RESPONSIVE - MÓVIL ===== */
-@media (max-width: 480px) {
-  .dashboardContainer {
-    background-attachment: scroll;
-  }
-
-  .dashboardHeader {
-    height: auto;
-    min-height: 60px;
-  }
-
-  .headerContent {
-    flex-wrap: wrap;
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm);
-  }
-
-  .headerLeft {
-    width: 100%;
-    justify-content: space-between;
-    gap: var(--spacing-sm);
-  }
-
-  .dashboardTitle {
-    font-size: 1.125rem;
-  }
-
+@media (max-width: 540px) {
   .userInfo {
-    order: 2;
+    display: none;
+  }
+
+  .logoutLabel {
+    display: none;
   }
 
   .logoutButton {
-    order: 3;
-    width: 100%;
-    padding: var(--spacing-sm);
-    justify-content: center;
+    padding: 0 10px;
   }
 
-  .dashboardContentArea {
-    padding: var(--spacing-sm);
-    min-height: calc(100vh - 80px);
+  .dashboardTitle {
+    font-size: 0.95rem;
   }
 
-  .loadingSpinner {
-    width: 50px;
-    height: 50px;
-    border-width: 3px;
+  .brandMark {
+    width: 32px;
+    height: 32px;
   }
-
-  .loadingContainer p {
-    font-size: 1rem;
-  }
-}
-
-/* ===== ACCESIBILIDAD ===== */
-@media (prefers-reduced-motion: reduce) {
-  .loadingSpinner {
-    animation: none;
-    border-top-color: transparent;
-    border-right-color: var(--color-primary);
-  }
-
-  .userInfo:hover,
-  .logoutButton:hover {
-    transform: none;
-  }
-
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}
-
-/* ===== ESTADOS DE FOCUS ===== */
-.logoutButton:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
-}
-
-.userInfo:focus-within {
-  outline: 2px solid rgba(255, 255, 255, 0.9);
-  outline-offset: 2px;
-}
-
-/* ===== EFECTOS DECORATIVOS ===== */
-.dashboardHeader::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(124, 58, 237, 0.5),
-    rgba(249, 115, 22, 0.5),
-    transparent
-  );
-  opacity: 0.7;
-}
-
-/* Efecto sutil de brillo en roles al hover */
-.userRole:hover {
-  transform: scale(1.05);
-  filter: brightness(1.1);
 }

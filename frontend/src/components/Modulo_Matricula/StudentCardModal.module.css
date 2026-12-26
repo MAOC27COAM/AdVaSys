@@ -1,24 +1,26 @@
+/* StudentCardModal.module.css */
+
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 1200;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: rgba(15, 23, 42, 0.72);
-  backdrop-filter: blur(10px);
+  padding: 20px;
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(6px);
 }
 
 .modal {
-  width: min(940px, 100%);
+  width: min(920px, 100%);
   max-height: 90vh;
   overflow-y: auto;
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-  color: #e2e8f0;
+  border-radius: 20px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text-primary);
 }
 
 .header {
@@ -26,47 +28,56 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 24px 28px 18px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .title {
   margin: 0;
-  font-size: 1.45rem;
-  color: #f8fafc;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
 .subtitle {
-  margin: 6px 0 0;
-  color: rgba(226, 232, 240, 0.72);
-  font-size: 0.95rem;
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
 }
 
 .closeButton {
-  border: none;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  font-size: 1.5rem;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text-secondary);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 1.25rem;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeButton:hover {
+  background: var(--color-error-soft);
+  color: #fca5a5;
 }
 
 .hero {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 22px;
-  padding: 24px 28px 12px;
+  grid-template-columns: 164px 1fr;
+  gap: 20px;
+  padding: 22px 24px 12px;
 }
 
 .photoFrame {
-  width: 180px;
-  height: 210px;
-  border-radius: 20px;
+  width: 164px;
+  height: 194px;
+  border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(147, 197, 253, 0.3);
-  background: rgba(15, 23, 42, 0.7);
+  border: 2px solid var(--color-accent-border);
+  background: var(--color-background-dark);
 }
 
 .photo {
@@ -81,8 +92,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(226, 232, 240, 0.64);
-  font-weight: 700;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .identityBlock {
@@ -95,56 +107,60 @@
 .kicker {
   display: inline-flex;
   width: fit-content;
-  padding: 6px 12px;
+  padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(59, 130, 246, 0.16);
-  color: #93c5fd;
-  font-size: 0.76rem;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: #fdba74;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
 
 .name {
   margin: 0;
-  font-size: 1.7rem;
-  color: #f8fafc;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
 }
 
 .identityText {
   margin: 0;
-  color: rgba(226, 232, 240, 0.72);
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding: 12px 28px 24px;
+  gap: 12px;
+  padding: 12px 24px 22px;
 }
 
 .fieldCard {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 88px;
-  padding: 16px;
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 5px;
+  min-height: 78px;
+  padding: 14px 16px;
+  border-radius: var(--border-radius-lg);
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border-subtle);
 }
 
 .fieldLabel {
-  font-size: 0.76rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #93c5fd;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
   font-weight: 700;
 }
 
 .fieldValue {
-  color: #f8fafc;
+  color: var(--color-text-primary);
+  font-size: 0.9rem;
   font-weight: 600;
   line-height: 1.4;
   word-break: break-word;
@@ -153,51 +169,64 @@
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
-  padding: 0 28px 28px;
+  gap: 10px;
+  padding: 16px 24px 22px;
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .primaryButton,
 .secondaryButton {
   border: none;
-  border-radius: 14px;
-  padding: 12px 18px;
-  font-weight: 700;
+  border-radius: var(--border-radius-md);
+  height: 42px;
+  padding: 0 18px;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
-  transition: transform 0.18s ease, opacity 0.18s ease;
+  transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
 .primaryButton {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  color: #fff;
+  background: var(--color-accent);
+  color: #ffffff;
+  box-shadow: var(--shadow-accent);
 }
 
-.secondaryButton {
-  background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
-}
-
-.primaryButton:hover:not(:disabled),
-.secondaryButton:hover {
+.primaryButton:hover:not(:disabled) {
+  background: var(--color-accent-dark);
   transform: translateY(-1px);
 }
 
+.secondaryButton {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.secondaryButton:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.09);
+}
+
 .primaryButton:disabled {
-  opacity: 0.72;
+  opacity: 0.65;
   cursor: wait;
 }
 
 .stateBox {
-  margin: 24px 28px;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: rgba(59, 130, 246, 0.14);
+  margin: 20px 24px;
+  padding: 14px 16px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-info-soft);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   color: #bfdbfe;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
 .errorBox {
-  background: rgba(239, 68, 68, 0.16);
+  background: var(--color-error-soft);
+  border-color: rgba(239, 68, 68, 0.3);
   color: #fecaca;
 }
 
@@ -207,8 +236,8 @@
   }
 
   .photoFrame {
-    width: 160px;
-    height: 190px;
+    width: 148px;
+    height: 176px;
   }
 
   .grid {
@@ -218,7 +247,7 @@
 
 @media (max-width: 640px) {
   .overlay {
-    padding: 12px;
+    padding: 10px;
   }
 
   .header,

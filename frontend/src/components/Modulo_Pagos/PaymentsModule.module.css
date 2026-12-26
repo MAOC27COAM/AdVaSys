@@ -1,21 +1,23 @@
 .paymentsModule {
-  padding: 2rem;
-  color: #f3f4f6;
-  max-width: 1440px;
+  width: 100%;
+  max-width: var(--max-content-width);
   margin: 0 auto;
+  color: var(--color-text-primary);
 }
 
 .accessDenied,
 .notice {
-  padding: 1rem 1.25rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f3f4f6;
+  padding: 28px;
+  border-radius: var(--border-radius-lg);
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-secondary);
+  text-align: center;
 }
 
-@media (max-width: 768px) {
-  .paymentsModule {
-    padding: 1rem;
-  }
+.accessDenied {
+  border-style: solid;
+  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--color-error-soft);
+  color: #fecaca;
 }

@@ -1,11 +1,10 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import styles from './CycleManager.module.css';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Plus, CheckCircle2, AlertCircle } from 'lucide-react';
+import { cycleService } from '../../services/cycleService';
 import { isCycleOperable } from '../../utils/cycleUtils';
+import styles from './CycleManager.module.css';
 
-const API_URL = process.env.REACT_APP_API_URL || '/api';
-
-function CycleManager({ onCycleSelected, activeCycleId }) {
+function CycleManager({ onCycleSelected, activeCycleId, onCycleCreated }) {
   const [cycles, setCycles] = useState([]);
   const [newCycleName, setNewCycleName] = useState('');
   const [newCycleStartDate, setNewCycleStartDate] = useState('');
@@ -15,32 +14,22 @@ function CycleManager({ onCycleSelected, activeCycleId }) {
   const [successMessage, setSuccessMessage] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  useEffect(() => {
-    fetchCycles();
-  }, []);
-
-  const fetchCycles = async () => {
+  const fetchCycles = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`${API_URL}/cycles`, { 
-        headers: { Authorization: `Bearer ${token}` } 
-      });
-      setCycles(response.data);
-      
-      if (response.data && response.data.length > 0) {
-        const sortedCycles = [...response.data].sort((a, b) =>
-          new Date(b.startDate) - new Date(a.startDate)
-        );
-        const mostRecentOperableCycle = sortedCycles.find((cycle) => isCycleOperable(cycle));
+      const data = await cycleService.getAllCycles();
+      const list = Array.isArray(data) ? data : [];
+      const sorted = [...list].sort(
+        (a, b) => new Date(b.startDate) - new Date(a.startDate)
+      );
+      setCycles(sorted);
 
+      if (sorted.length > 0 && !activeCycleId) {
+        const mostRecentOperableCycle =
+          sorted.find((cycle) => isCycleOperable(cycle)) || sorted[0];
         if (mostRecentOperableCycle) {
-          if (mostRecentOperableCycle.id !== activeCycleId) {
-            onCycleSelected(mostRecentOperableCycle.id);
-          }
-        } else if (activeCycleId) {
-          onCycleSelected('');
+          onCycleSelected(mostRecentOperableCycle.id);
         }
       }
     } catch (err) {
@@ -49,7 +38,11 @@ function CycleManager({ onCycleSelected, activeCycleId }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeCycleId, onCycleSelected]);
+
+  useEffect(() => {
+    fetchCycles();
+  }, [fetchCycles]);
 
   const handleCreateCycle = async (e) => {
     e.preventDefault();
@@ -64,20 +57,25 @@ function CycleManager({ onCycleSelected, activeCycleId }) {
     }
 
     try {
-      const token = localStorage.getItem('token');
-      const response = await axios.post(`${API_URL}/cycles`, {
+      const created = await cycleService.createCycle({
         name: newCycleName,
         startDate: new Date(newCycleStartDate),
         endDate: new Date(newCycleEndDate),
         status: 'PLANNED',
-      }, { headers: { Authorization: `Bearer ${token}` } });
-      
-      setSuccessMessage(`Ciclo '${response.data.name}' creado exitosamente.`);
+      });
+
+      setSuccessMessage(`Ciclo "${created.name}" creado.`);
       setNewCycleName('');
       setNewCycleStartDate('');
       setNewCycleEndDate('');
       setShowCreateForm(false);
-      fetchCycles();
+      await fetchCycles();
+      if (onCycleCreated) {
+        await onCycleCreated();
+      }
+      if (created?.id) {
+        onCycleSelected(created.id);
+      }
     } catch (err) {
       console.error('Error al crear ciclo:', err.response?.data || err);
       setError(err.response?.data?.error || 'Error al crear el ciclo.');
@@ -87,95 +85,115 @@ function CycleManager({ onCycleSelected, activeCycleId }) {
   };
 
   const handleCycleChange = (e) => {
-    const selectedId = parseInt(e.target.value);
-    onCycleSelected(selectedId);
+    const val = e.target.value;
+    onCycleSelected(val ? parseInt(val, 10) : null);
   };
 
   return (
     <div className={styles.cycleManagerContainer}>
-      {error && <p className={styles.errorMessage}>❌ {error}</p>}
-      {successMessage && <p className={styles.successMessage}>✅ {successMessage}</p>}
-
-      {/* Selector de Ciclo */}
-      <div className={styles.cycleRow}>
-        <select 
+      <div className={styles.topRow}>
+        <select
           id="active-cycle-select"
           value={activeCycleId || ''}
           onChange={handleCycleChange}
           disabled={loading}
           className={styles.cycleSelect}
+          aria-label="Ciclo académico"
         >
           <option value="">-- Selecciona un Ciclo --</option>
-          {cycles.map(cycle => (
+          {cycles.map((cycle) => (
             <option key={cycle.id} value={cycle.id}>
               {cycle.name} ({new Date(cycle.startDate).getFullYear()})
             </option>
           ))}
         </select>
-      </div>
 
-      {/* Sección de Creación */}
-      <div className={styles.createCycleRow}>
-        {!showCreateForm ? (
-          <button 
-            onClick={() => setShowCreateForm(true)} 
+        {!showCreateForm && (
+          <button
+            type="button"
+            onClick={() => {
+              setSuccessMessage(null);
+              setError(null);
+              setShowCreateForm(true);
+            }}
             className={styles.toggleCreateBtn}
             disabled={loading}
           >
-            ➕ Crear Nuevo Ciclo
+            <Plus size={15} />
+            <span>Nuevo Ciclo</span>
           </button>
-        ) : (
-          <form onSubmit={handleCreateCycle} className={styles.inlineCreateForm}>
-            <input 
-              type="text" 
-              placeholder="Nombre del Ciclo (ej: 2024-I)" 
-              value={newCycleName} 
-              onChange={(e) => setNewCycleName(e.target.value)} 
-              required 
+        )}
+      </div>
+
+      {error && (
+        <div className={styles.errorMessage}>
+          <AlertCircle size={15} />
+          <span>{error}</span>
+        </div>
+      )}
+      {successMessage && (
+        <div className={styles.successMessage}>
+          <CheckCircle2 size={15} />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      {showCreateForm && (
+        <form onSubmit={handleCreateCycle} className={styles.inlineCreateForm}>
+          <div className={styles.fieldCol}>
+            <label>Nombre del ciclo</label>
+            <input
+              type="text"
+              placeholder="Ej: 2026-I"
+              value={newCycleName}
+              onChange={(e) => setNewCycleName(e.target.value)}
+              required
               className={styles.inlineInput}
               disabled={loading}
             />
-            <input 
-              type="date" 
-              value={newCycleStartDate} 
-              onChange={(e) => setNewCycleStartDate(e.target.value)} 
-              required 
+          </div>
+          <div className={styles.fieldCol}>
+            <label>Fecha inicio</label>
+            <input
+              type="date"
+              value={newCycleStartDate}
+              onChange={(e) => setNewCycleStartDate(e.target.value)}
+              required
               className={styles.inlineInput}
               disabled={loading}
-              title="Fecha de Inicio"
             />
-            <input 
-              type="date" 
-              value={newCycleEndDate} 
-              onChange={(e) => setNewCycleEndDate(e.target.value)} 
-              required 
+          </div>
+          <div className={styles.fieldCol}>
+            <label>Fecha cierre</label>
+            <input
+              type="date"
+              value={newCycleEndDate}
+              onChange={(e) => setNewCycleEndDate(e.target.value)}
+              required
               className={styles.inlineInput}
               disabled={loading}
-              title="Fecha de Fin"
             />
-            <button 
-              type="submit" 
-              disabled={loading} 
-              className={styles.submitBtn}
-            >
-              {loading ? 'Creando...' : 'Crear'}
+          </div>
+          <div className={styles.formActions}>
+            <button type="submit" disabled={loading} className={styles.submitBtn}>
+              {loading ? 'Creando...' : 'Guardar'}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               onClick={() => {
                 setShowCreateForm(false);
                 setNewCycleName('');
                 setNewCycleStartDate('');
                 setNewCycleEndDate('');
-              }} 
+              }}
               className={styles.cancelBtn}
               disabled={loading}
             >
               Cancelar
             </button>
-          </form>
-        )}
-      </div>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

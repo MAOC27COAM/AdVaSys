@@ -1,26 +1,15 @@
-// Importaciones de React y hooks.
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom'; // Hook para la navegación programática.
-import { useAuth } from '../context/AuthContext'; // Hook personalizado para acceder al contexto de autenticación.
-import styles from './Login.module.css'; // Estilos CSS específicos para este componente.
+import { useNavigate } from 'react-router-dom';
+import { GraduationCap, Lock, User, AlertCircle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import styles from './Login.module.css';
 
-/**
- * Componente Login: Permite a los usuarios autenticarse en la aplicación.
- * Gestiona el estado de los inputs, errores y la lógica de inicio de sesión.
- */
 function Login() {
-  // --- Bloque de Declaración de Estados ---
-  // Guarda el nombre de usuario ingresado en el input.
   const [username, setUsername] = useState('');
-  // Guarda la contraseña ingresada en el input.
   const [password, setPassword] = useState('');
-  // Almacena mensajes de error relacionados con el login.
   const [error, setError] = useState('');
-  
-  // --- Bloque de Hooks ---
-  // Hook de react-router-dom para redirigir al usuario después del login.
+
   const navigate = useNavigate();
-  // `login` es la función para autenticar y `isLoading` indica si la autenticación está en progreso.
   const { login, isLoading, authError, clearAuthError } = useAuth();
 
   useEffect(() => {
@@ -29,68 +18,85 @@ function Login() {
     }
   }, [authError]);
 
-  // --- Manejador de Eventos ---
-  /**
-   * Maneja el envío del formulario de login.
-   * Previene el comportamiento por defecto del formulario, intenta autenticar al usuario
-   * y redirige al dashboard en caso de éxito, o muestra un error en caso contrario.
-   * @param {Event} e - El evento de envío del formulario.
-   */
   const handleSubmit = async (e) => {
-    e.preventDefault(); // Evita que la página se recargue.
-    setError(''); // Limpia cualquier error previo.
+    e.preventDefault();
+    setError('');
     clearAuthError();
     try {
-      await login(username, password); // Llama a la función de login del contexto de autenticación.
-      navigate('/dashboard'); // Redirige al dashboard en caso de éxito.
+      await login(username, password);
+      navigate('/dashboard');
     } catch (err) {
-      // Captura y muestra mensajes de error de la API o del proceso de login.
-      setError(err.response?.data?.message || 'Error al iniciar sesión');
+      setError(err.response?.data?.message || 'Credenciales incorrectas o error al iniciar sesión.');
     }
   };
 
-  // --- Renderizado del Componente ---
+  const bgImageUrl = `${process.env.PUBLIC_URL || ''}/img_fondo_login.png`;
+
   return (
-    <div className={styles.loginPage}> {/* Contenedor principal de la página de login */}
-      <div className={styles.wrapper}> {/* Contenedor para centrar y estilizar el formulario */}
-        <div className={styles.formBox}> {/* Caja que contiene el formulario */}
-          <h2>Aduni Vallejo</h2> {/* Título de la aplicación o módulo */}
-          <form onSubmit={handleSubmit}> {/* Formulario de login */}
-            {error && ( /* Muestra un mensaje de error si existe */
-              <div className={styles.errorMessage}>{error}</div>
+    <div
+      className={styles.loginPage}
+      style={{ backgroundImage: `url('${bgImageUrl}')` }}
+    >
+      <div className={styles.wrapper}>
+        <div className={styles.formBox}>
+          <div className={styles.brandHeader}>
+            <div className={styles.brandIcon}>
+              <GraduationCap size={28} />
+            </div>
+            <h1 className={styles.brandTitle}>Aduni Vallejo</h1>
+            <p className={styles.brandSubtitle}>Intranet Académica Institucional</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className={styles.form}>
+            {error && (
+              <div className={styles.errorMessage} role="alert">
+                <AlertCircle size={16} />
+                <span>{error}</span>
+              </div>
             )}
-            
-            {/* Campo de entrada para el nombre de usuario */}
-            <div className={styles.inputBox}>
-              <input
-                type="text"
-                id="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-              <label htmlFor="username">Nombre de usuario</label>
+
+            <div className={styles.fieldGroup}>
+              <label htmlFor="username" className={styles.fieldLabel}>
+                Usuario o DNI
+              </label>
+              <div className={styles.inputWrapper}>
+                <User size={18} className={styles.inputIcon} />
+                <input
+                  type="text"
+                  id="username"
+                  placeholder="Ingresa tu usuario"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  required
+                />
+              </div>
             </div>
 
-            {/* Campo de entrada para la contraseña */}
-            <div className={styles.inputBox}>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-              <label htmlFor="password">Contraseña</label>
+            <div className={styles.fieldGroup}>
+              <label htmlFor="password" className={styles.fieldLabel}>
+                Contraseña
+              </label>
+              <div className={styles.inputWrapper}>
+                <Lock size={18} className={styles.inputIcon} />
+                <input
+                  type="password"
+                  id="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
             </div>
 
-            {/* Botón de envío del formulario */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className={`${styles.btn} ${isLoading ? styles.loading : ''}`}
-              disabled={isLoading} // Deshabilita el botón mientras se está cargando (autenticando)
+              disabled={isLoading}
             >
-              {isLoading ? 'Entrando...' : 'Entrar'} {/* Texto del botón cambia según el estado de carga */}
+              {isLoading ? 'Iniciando sesión...' : 'Ingresar a la Intranet'}
             </button>
           </form>
         </div>
@@ -98,4 +104,5 @@ function Login() {
     </div>
   );
 }
+
 export default Login;

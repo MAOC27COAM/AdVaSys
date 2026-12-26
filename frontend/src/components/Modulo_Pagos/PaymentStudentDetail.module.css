@@ -3,19 +3,17 @@
 }
 
 .header {
-  margin-bottom: 2rem;
+  margin-bottom: 20px;
 }
 
 .header h2 {
   margin: 0;
-  font-size: 1.8rem;
-  color: white;
-  margin-bottom: var(--spacing-xl);
-  border-left: 5px solid #f97316;
-  padding-left: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  border-left: 4px solid var(--color-accent);
+  padding-left: 14px;
+  line-height: 1.25;
 }
 
 .backButton {
@@ -70,12 +68,11 @@
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
-  padding: 24px;
-  transition: transform 0.3s ease;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
+  padding: 22px;
+  box-shadow: var(--shadow-md);
 }
 
 .card h3 {

@@ -1,11 +1,11 @@
-/* Contenedor Principal de la Tarjeta */
+/* CourseCard.module.css */
+
 .courseCard {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
   overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -13,19 +13,16 @@
 }
 
 .courseCard:hover {
-  transform: translateY(-8px);
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(249, 115, 22, 0.5); /* Naranja sutil al hover */
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 
-              0 0 15px rgba(249, 115, 22, 0.1);
+  transform: translateY(-4px);
+  border-color: var(--color-accent-border);
+  box-shadow: var(--shadow-md);
 }
 
-/* Sección de la Imagen */
 .courseCardImage {
   position: relative;
   width: 100%;
-  height: 180px;
-  background: #0f172a;
+  height: 168px;
+  background: var(--color-background-dark);
   overflow: hidden;
 }
 
@@ -33,42 +30,39 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.45s ease;
 }
 
 .courseCard:hover .courseCardImage img {
-  transform: scale(1.1);
+  transform: scale(1.06);
 }
 
-/* Placeholder cuando no hay imagen */
 .courseCardPlaceholder {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: rgba(249, 115, 22, 0.55);
+  background: linear-gradient(135deg, #162033 0%, #0b1120 100%);
 }
 
-/* Badge de Modalidad */
 .modalityBadge {
   position: absolute;
-  top: 15px;
-  right: 15px;
-  padding: 5px 14px;
-  border-radius: 10px;
-  font-size: 0.75rem;
+  top: 12px;
+  right: 12px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: white;
+  color: #ffffff;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
-/* Contenido de la Tarjeta */
 .courseCardContent {
-  padding: 20px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
@@ -78,35 +72,79 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 12px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .courseCardTitle {
   margin: 0;
-  font-size: 1.25rem;
-  color: #f3f4f6;
+  font-size: 1.12rem;
+  color: var(--color-text-primary);
   font-weight: 700;
   line-height: 1.3;
 }
 
+.courseCardActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.editCardBtn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.editCardBtn:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+  color: #fdba74;
+}
+
+.deleteCardBtn {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.deleteCardBtn:hover {
+  background: rgba(239, 68, 68, 0.22);
+  color: #ffffff;
+}
+
 .courseCardDescription {
-  font-size: 0.9rem;
-  color: #9ca3af;
+  font-size: 0.86rem;
+  color: var(--color-text-secondary);
   line-height: 1.5;
-  margin-bottom: 15px;
+  margin: 0 0 14px;
   flex-grow: 1;
 }
 
-/* Botón Ver Más */
 .expandButton {
   background: none;
   border: none;
-  color: #f97316;
-  font-size: 0.85rem;
+  color: var(--color-accent);
+  font-size: 0.8rem;
   font-weight: 600;
   padding: 0;
   cursor: pointer;
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   text-align: left;
 }
 
@@ -114,44 +152,39 @@
   text-decoration: underline;
 }
 
-/* Footer con Metadatos */
 .courseCardFooter {
   display: flex;
-  gap: 15px;
-  margin-bottom: 20px;
-  padding-top: 15px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  font-size: 0.8rem;
-  color: #6b7280;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
 }
 
-/* Botón Principal de Acción */
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .viewCourseButton {
   width: 100%;
-  background: rgba(255, 255, 255, 0.05);
-  color: #f3f4f6;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 10px;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border);
+  height: 38px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.85rem;
   font-weight: 600;
-  transition: all 0.3s ease;
+  transition: all var(--transition-fast);
   cursor: pointer;
 }
 
 .courseCard:hover .viewCourseButton {
-  background: #f97316;
-  color: white;
-  border-color: #f97316;
-  box-shadow: 0 4px 15px rgba(249, 115, 22, 0.3);
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-accent);
 }
-
-/* Acciones de Admin (Editar/Eliminar) */
-.courseCardActions {
-  display: flex;
-  gap: 8px;
-}
-
-/* --- Ajuste para el JS --- */
-/* Si usas CSS Modules, recuerda cambiar en tu CourseCard.js: 
-   className="course-card" -> className={styles.courseCard} 
-*/

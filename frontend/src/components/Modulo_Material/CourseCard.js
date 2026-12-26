@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
+import { BookOpen, Calendar, FileText, Trash2 } from 'lucide-react';
 import styles from './CourseCard.module.css';
 import {
   MODALITY_SHORT_LABELS,
@@ -7,30 +8,34 @@ import {
   getAllowedModalities,
 } from './modalities';
 
-// 1. Añadimos 'onViewDetails' a las props
 function CourseCard({ course, userRole, onViewDetails, onEdit, onDelete }) {
   const [imageError, setImageError] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
-  const canEdit = useMemo(() => 
-    userRole === 'admin' || userRole === 'matriculador' || userRole === 'kami' || userRole === 'teacher', 
-  [userRole]);
+  const canEdit = useMemo(
+    () =>
+      userRole === 'admin' ||
+      userRole === 'matriculador' ||
+      userRole === 'kami' ||
+      userRole === 'teacher',
+    [userRole]
+  );
 
   const formattedDate = useMemo(() => {
     if (!course.createdAt) return null;
-    return new Date(course.createdAt).toLocaleDateString();
+    return new Date(course.createdAt).toLocaleDateString('es-PE');
   }, [course.createdAt]);
 
   const modalities = useMemo(() => getAllowedModalities(course), [course]);
   const primaryModality = modalities[0];
   const extraCount = modalities.length - 1;
   const modalityColor = useMemo(
-    () => MODALITY_COLORS[primaryModality] || '#6b7280',
+    () => MODALITY_COLORS[primaryModality] || '#64748b',
     [primaryModality]
   );
 
   const displayDescription = useMemo(() => {
-    if (!course.description) return '';
+    if (!course.description) return 'Sin descripción registrada.';
     if (expanded || course.description.length <= 120) return course.description;
     return `${course.description.substring(0, 120)}...`;
   }, [course.description, expanded]);
@@ -38,14 +43,13 @@ function CourseCard({ course, userRole, onViewDetails, onEdit, onDelete }) {
   const needsExpansion = course.description && course.description.length > 120;
 
   const handleImageError = () => setImageError(true);
-  const toggleExpanded = (e) => { 
-    e.stopPropagation(); // Evita que al expandir también se entre al curso
-    setExpanded(!expanded); 
+  const toggleExpanded = (e) => {
+    e.stopPropagation();
+    setExpanded(!expanded);
   };
-  
-  // 2. Función para manejar la navegación
+
   const handleAction = (e) => {
-    e.stopPropagation(); // Evita conflictos de clics
+    e.stopPropagation();
     if (onViewDetails) onViewDetails(course.id);
   };
 
@@ -53,17 +57,22 @@ function CourseCard({ course, userRole, onViewDetails, onEdit, onDelete }) {
     <article className={styles.courseCard} onClick={handleAction}>
       <div className={styles.courseCardImage}>
         {course.imageUrl && !imageError ? (
-          <img 
-            src={course.imageUrl} 
-            alt={`Portada de ${course.title}`} 
-            onError={handleImageError} 
-            loading="lazy" 
+          <img
+            src={course.imageUrl}
+            alt={`Portada de ${course.title}`}
+            onError={handleImageError}
+            loading="lazy"
           />
         ) : (
-          <div className={styles.courseCardPlaceholder}><span>📚</span></div>
+          <div className={styles.courseCardPlaceholder}>
+            <BookOpen size={42} strokeWidth={1.5} />
+          </div>
         )}
         {primaryModality && (
-          <div className={styles.modalityBadge} style={{ backgroundColor: modalityColor }}>
+          <div
+            className={styles.modalityBadge}
+            style={{ backgroundColor: modalityColor }}
+          >
             {MODALITY_SHORT_LABELS[primaryModality] || primaryModality}
             {extraCount > 0 && ` +${extraCount}`}
           </div>
@@ -75,9 +84,9 @@ function CourseCard({ course, userRole, onViewDetails, onEdit, onDelete }) {
           <h3 className={styles.courseCardTitle}>{course.title}</h3>
           {canEdit && (
             <div className={styles.courseCardActions}>
-              {/* StopPropagation para que los botones de edición no abran el curso */}
-              <button 
-                className={styles.expandButton} 
+              <button
+                type="button"
+                className={styles.editCardBtn}
                 onClick={(e) => {
                   e.stopPropagation();
                   onEdit && onEdit(course);
@@ -86,14 +95,17 @@ function CourseCard({ course, userRole, onViewDetails, onEdit, onDelete }) {
                 Editar
               </button>
 
-              <button 
-                className={styles.expandButton} 
+              <button
+                type="button"
+                className={styles.deleteCardBtn}
+                title="Eliminar curso"
+                aria-label={`Eliminar curso ${course.title}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   onDelete && onDelete(course.id);
                 }}
               >
-                🗑️
+                <Trash2 size={14} />
               </button>
             </div>
           )}
@@ -102,20 +114,35 @@ function CourseCard({ course, userRole, onViewDetails, onEdit, onDelete }) {
         <p className={styles.courseCardDescription}>{displayDescription}</p>
 
         {needsExpansion && (
-          <button className={styles.expandButton} onClick={toggleExpanded}>
+          <button
+            type="button"
+            className={styles.expandButton}
+            onClick={toggleExpanded}
+          >
             {expanded ? 'Ver menos' : 'Ver más'}
           </button>
         )}
 
         <div className={styles.courseCardFooter}>
-          {formattedDate && <span className={styles.courseDate}>🗓️ {formattedDate}</span>}
+          {formattedDate && (
+            <span className={styles.metaItem}>
+              <Calendar size={13} />
+              {formattedDate}
+            </span>
+          )}
           {course.materialCount !== undefined && (
-            <span className={styles.materialCount}>📄 {course.materialCount} materiales</span>
+            <span className={styles.metaItem}>
+              <FileText size={13} />
+              {course.materialCount} materiales
+            </span>
           )}
         </div>
 
-        {/* 3. Conectamos el botón principal */}
-        <button className={styles.viewCourseButton} onClick={handleAction}>
+        <button
+          type="button"
+          className={styles.viewCourseButton}
+          onClick={handleAction}
+        >
           Ver Curso →
         </button>
       </div>
@@ -132,10 +159,10 @@ CourseCard.propTypes = {
     modality: PropTypes.string,
     allowedModalities: PropTypes.array,
     createdAt: PropTypes.string,
-    materialCount: PropTypes.number
+    materialCount: PropTypes.number,
   }).isRequired,
   userRole: PropTypes.string,
-  onViewDetails: PropTypes.func // 4. Validamos la nueva prop
+  onViewDetails: PropTypes.func,
 };
 
 export default CourseCard;

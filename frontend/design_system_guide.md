@@ -1,92 +1,40 @@
-# Guía del Sistema de Diseño - Intranet Vallejo
+# Guía del Sistema de Diseño — Intranet Aduni Vallejo
 
-Este documento sirve como referencia principal para la reconstrucción de los estilos de los componentes. El objetivo es mantener una apariencia visual consistente en toda la aplicación.
+Documento oficial de tokens y convenciones visuales del frontend. Todos los módulos deben consumir las variables definidas en `src/index.css`.
 
 ---
 
 ## 1. Paleta de Colores
 
-Utilice estas variables CSS para todos los colores. No utilice valores hexadecimales directamente en los componentes.
+### Marca y Acciones Principales
+- `var(--color-primary)` / `var(--color-accent)`: `#f97316` — Naranja institucional para botones primarios (CTA), indicadores activos y focos de formulario.
+- `var(--color-primary-dark)` / `var(--color-accent-dark)`: `#ea580c` — Estado hover de acciones primarias.
+- `var(--color-accent-soft)`: `rgba(249, 115, 22, 0.14)` — Fondos suaves de badges o pestañas activas.
+- `var(--color-secondary)`: `#7c3aed` — Acento complementario para badges de roles o indicadores secundarios.
 
-### Colores Principales
-- `var(--color-primary)`: `#7c3aed` (Púrpura principal para botones, enlaces y elementos activos)
-- `var(--color-accent)`: `#f97316` (Naranja para acentos, notificaciones o llamadas a la acción)
+### Superficies y Fondos
+- `var(--color-bg-canvas)`: `#0b1120` — Lienzo base de la aplicación.
+- `var(--color-background-dark)`: `#0f172a` — Fondo de inputs, cabeceras de tabla y áreas hundidas.
+- `var(--color-background-light)` / `var(--color-bg-surface)`: `#162033` — Superficie de tarjetas y paneles.
+- `var(--color-background-medium)`: `#1e293b` — Superficie elevada para modales, menús desplegables y popovers.
 
-### Fondos
-- `var(--color-background-dark)`: `#0f172a` (Fondo principal de la aplicación, azul noche)
-- `var(--color-background-light)`: `#1e293b` (Fondo para elementos elevados como tarjetas y modales)
+### Texto y Bordes
+- `var(--color-text-primary)`: `#f1f5f9` — Texto principal.
+- `var(--color-text-secondary)`: `#94a3b8` — Subtítulos, cabeceras de tabla y etiquetas.
+- `var(--color-border)`: `rgba(148, 163, 184, 0.16)` — Borde estándar de tarjetas, tablas e inputs.
 
-### Texto
-- `var(--color-text-primary)`: `#e2e8f0` (Texto principal, gris muy claro)
-- `var(--color-text-secondary)`: `#94a3b8` (Texto secundario, para subtítulos o información menos importante)
-
-### Bordes y Divisiones
-- `var(--color-border)`: `#334155` (Bordes para inputs, tarjetas, etc.)
-
-### Colores de Estado
-- `var(--color-success)`: `#22c55e` (Para mensajes de éxito)
-- `var(--color-warning)`: `#f59e0b` (Para advertencias)
-- `var(--color-error)`: `#ef4444` (Para mensajes de error)
-
----
-
-## 2. Tipografía
-
-### Familias de Fuente
-- `var(--font-sans)`: Fuente principal de la interfaz (Segoe UI, Roboto, etc.)
-- `var(--font-serif)`: `Georgia, serif` (Usar solo si se requiere un estilo serif específico)
-
-### Estilos Base
-- **Párrafos (`p`):** Color `var(--color-text-primary)`.
-- **Encabezados (`h1`, `h2`, etc.):** Color `var(--color-text-primary)`, `font-family: var(--font-sans)`.
+### Estados Semánticos
+- `var(--color-success)`: `#22c55e` (Confirmación, activo, pagado)
+- `var(--color-warning)`: `#f59e0b` (Advertencia, observación, tardanza)
+- `var(--color-error)`: `#ef4444` (Error, deuda, retiro, acción destructiva)
+- `var(--color-info)`: `#3b82f6` (Información, enlaces auxiliares)
 
 ---
 
-## 3. Espaciado y Tamaños
+## 2. Tipografía y Layout
 
-Utilice estas variables para todos los `margin`, `padding` y `gap` para mantener un ritmo vertical y horizontal consistente.
-
-- `var(--spacing-xs)`: `4px`
-- `var(--spacing-sm)`: `8px`
-- `var(--spacing-md)`: `16px`
-- `var(--spacing-lg)`: `24px`
-- `var(--spacing-xl)`: `32px`
-
-### Layout
-- **Altura del Header:** `var(--header-height)`: `70px`
-- **Ancho del Sidebar:** `var(--sidebar-width)`: `250px`
-
----
-
-## 4. Bordes y Sombras
-
-- **Radio de Borde:** `var(--border-radius)`: `8px` (Aplicar a tarjetas, botones, inputs, etc.)
-- **Bordes:** `1px solid var(--color-border)`
-
----
-
-## Ejemplo de Uso en un Componente (`.module.css`)
-
-```css
-.card {
-  background-color: var(--color-background-light);
-  padding: var(--spacing-lg);
-  border-radius: var(--border-radius);
-  border: 1px solid var(--color-border);
-}
-
-.title {
-  color: var(--color-text-primary);
-  font-size: 1.5rem; /* El tamaño puede ser específico del componente */
-  margin-bottom: var(--spacing-md);
-}
-
-.button {
-  background-color: var(--color-primary);
-  color: var(--color-text-primary);
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--border-radius);
-  border: none;
-  cursor: pointer;
-}
-```
+- `var(--font-sans)`: `'Inter'`, interfaz general.
+- `var(--font-mono)`: `'JetBrains Mono'`, DNI, montos, códigos, horarios y puntajes.
+- `var(--header-height)`: `64px`
+- `var(--sidebar-width)`: `248px`
+- `var(--border-radius)`: `10px` (controles), `var(--border-radius-lg)`: `14px`, `var(--border-radius-xl)`: `18px` (tarjetas/modales).

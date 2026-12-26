@@ -2,199 +2,284 @@
 
 .simulationModule {
   width: 100%;
-  padding: var(--spacing-md);
-  color: white;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  color: var(--color-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pageHeader {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .moduleTitle {
-  margin: 0;
-  font-size: 1.8rem;
-  color: white;
-  margin-bottom: var(--spacing-xl);
-  border-left: 5px solid #f97316;
-  padding-left: 15px;
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  border-left: 4px solid var(--color-accent);
+  padding-left: 14px;
+  line-height: 1.25;
 }
 
-/* Contenedor de doble panel */
+.moduleSubtitle {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
 .contentWrapper {
   display: flex;
-  gap: var(--spacing-lg);
-  min-height: 80vh;
+  gap: 20px;
+  min-height: 68vh;
+  align-items: flex-start;
 }
 
-/* PANEL IZQUIERDO: Estilo Navegación Glass */
 .leftPanel {
-  flex: 0 0 320px;
+  flex: 0 0 300px;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
+  gap: 16px;
 }
 
 .leftSection {
-  background: rgba(30, 41, 59, 0.4);
-  backdrop-filter: blur(20px);
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
-  padding: var(--spacing-md);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
 }
 
 .leftSectionHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--spacing-md);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding-bottom: 10px;
 }
 
 .leftSectionHeader h4 {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
 }
 
-/* Botones de Navegación */
-.modalityList, .eventList {
+.modalityList,
+.eventList {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-.modalityItem {
-  display: flex;
-  align-items: center; /* Para que el texto y la basura estén alineados al centro verticalmente */
-  width: 100%;
-}
-.modalityButton, .eventLink {
-  flex :1 ;
-  width: 100%;
-  text-align: left;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 12px 16px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: block;
-  text-decoration: none;
+  gap: 6px;
 }
 
-.modalityButton:hover, .eventLink:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateX(5px);
+.modalityItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
 }
-/* Estilo del botón de eliminar */
+
+.modalityButton,
+.eventLink {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--border-radius-md);
+  padding: 10px 13px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  display: block;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modalityButton:hover,
+.eventLink:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--color-border);
+}
+
 .deleteEventButton {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
+  color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 1.1rem;
-  padding: 5px;
-  border-radius: 4px;
-  margin-left: auto;
-  opacity: 0.6;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  transition: all var(--transition-fast);
 }
 
 .deleteEventButton:hover {
-  background: rgba(255, 0, 0, 0.1);
-  opacity: 1;
-}
-.selected, .activeEventLink {
-  background: #f97316 !important; /* Naranja institucional */
-  color: white !important;
-  font-weight: 600;
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+  background: var(--color-error-soft);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
 }
 
-/* PANEL DERECHO: Contenido Dinámico */
+.selected,
+.activeEventLink {
+  background: var(--color-accent-soft) !important;
+  border-color: var(--color-accent-border) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
 .mainContent {
   flex: 1;
-  background: rgba(30, 41, 59, 0.4);
-  backdrop-filter: blur(20px);
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 20px;
-  padding: var(--spacing-xl);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  min-width: 0;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-xl);
+  padding: 24px;
+  box-shadow: var(--shadow-md);
+  min-height: 420px;
 }
 
-/* Dashboard de Evento */
 .eventDashboard {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  height: 100%;
+  min-height: 340px;
+  padding: 24px;
 }
 
 .eventDashboard h3 {
-  font-size: 2rem;
-  margin-bottom: 1rem;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin: 0 0 8px;
+}
+
+.dashboardDesc {
+  max-width: 460px;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+  margin: 0 0 24px;
 }
 
 .successMessage {
-  margin-bottom: 1rem;
-  padding: 12px 20px;
-  border-radius: 12px;
-  background: rgba(34, 197, 94, 0.15);
-  border: 1px solid rgba(34, 197, 94, 0.4);
+  margin-bottom: 16px;
+  padding: 12px 18px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-success-soft);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #bbf7d0;
+  font-size: 0.875rem;
 }
 
 .successMessage a {
+  display: inline-block;
+  margin-top: 4px;
   color: #86efac;
   font-weight: 600;
 }
 
 .uploadActionLink {
-  margin-top: 2rem;
-  background: #f97316;
-  color: white;
-  padding: 15px 30px;
-  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-accent);
+  color: #ffffff;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: var(--border-radius-md);
   text-decoration: none;
+  font-size: 0.9rem;
   font-weight: 700;
-  transition: 0.3s;
-  box-shadow: 0 8px 20px rgba(249, 115, 22, 0.3);
+  transition: background var(--transition-fast), transform var(--transition-fast);
+  box-shadow: var(--shadow-accent);
 }
 
 .uploadActionLink:hover {
-  background: #ea580c;
-  transform: translateY(-3px);
+  background: var(--color-accent-dark);
+  transform: translateY(-1px);
 }
 
 .addEventButton {
-  background: rgba(34, 197, 94, 0.2);
-  border: 1px solid #22c55e;
-  color: #86efac;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  color: #fdba74;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: 0.3s;
+  transition: all var(--transition-fast);
 }
 
 .addEventButton:hover {
-  background: #22c55e;
-  color: white;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #ffffff;
 }
 
-/* Responsivo */
+.mutedText {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  margin: 4px 0;
+}
+
+.errorMessage {
+  padding: 10px 14px;
+  border-radius: var(--border-radius-md);
+  background: var(--color-error-soft);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fecaca;
+  font-size: 0.85rem;
+}
+
+.emptyNotice {
+  padding: 28px;
+  border-radius: var(--border-radius-lg);
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
 @media (max-width: 1024px) {
   .contentWrapper {
     flex-direction: column;
   }
-  .leftPanel {
+  .leftPanel,
+  .mainContent {
     flex: none;
     width: 100%;
   }

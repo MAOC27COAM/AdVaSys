@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { FileSpreadsheet, UserPlus, AlertCircle } from 'lucide-react';
 import { studentService } from '../../services/studentService';
 import { cycleService } from '../../services/cycleService';
 import { isCycleOperable } from '../../utils/cycleUtils';
@@ -12,7 +13,7 @@ import BulkEnrollmentModal from './BulkEnrollmentModal';
 import styles from './EnrollmentModule.module.css';
 
 function EnrollmentModule() {
-  const { userRole, activeCycleId, setActiveCycleId } = useOutletContext();
+  const { userRole, activeCycleId, setActiveCycleId, refreshCycles } = useOutletContext();
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,30 +22,33 @@ function EnrollmentModule() {
   const [showBulkEnrollmentModal, setShowBulkEnrollmentModal] = useState(false);
   const [studentToEdit, setStudentToEdit] = useState(null);
   const [studentToView, setStudentToView] = useState(null);
-  const [downloadingSheet, setDownloadingSheet] = useState(false);
   const [cycleClosed, setCycleClosed] = useState(false);
 
-  const isMatriculadorOrAdmin = userRole === 'admin' || userRole === 'matriculador' || userRole === 'kami';
+  const isMatriculadorOrAdmin =
+    userRole === 'admin' || userRole === 'matriculador' || userRole === 'kami';
 
-  const fetchStudents = useCallback(async (query = '', cycleId) => {
-    if (!cycleId || !isMatriculadorOrAdmin) {
-      setStudents([]);
-      setLoading(false);
-      return;
-    }
+  const fetchStudents = useCallback(
+    async (query = '', cycleId) => {
+      if (!cycleId || !isMatriculadorOrAdmin) {
+        setStudents([]);
+        setLoading(false);
+        return;
+      }
 
-    setLoading(true);
-    setError(null);
-    try {
-      const filters = { cycleId, q: query, roleName: 'students' };
-      const response = await studentService.getstudentMatriculados(filters);
-      setStudents(response);
-    } catch (err) {
-      setError(err.response?.data?.error || 'Error al cargar la lista de estudiantes.');
-    } finally {
-      setLoading(false);
-    }
-  }, [isMatriculadorOrAdmin]);
+      setLoading(true);
+      setError(null);
+      try {
+        const filters = { cycleId, q: query, roleName: 'students' };
+        const response = await studentService.getstudentMatriculados(filters);
+        setStudents(response);
+      } catch (err) {
+        setError(err.response?.data?.error || 'Error al cargar la lista de estudiantes.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [isMatriculadorOrAdmin]
+  );
 
   useEffect(() => {
     fetchStudents(searchTerm, activeCycleId);
@@ -72,7 +76,7 @@ function EnrollmentModule() {
 
   const handleEdit = (student) => {
     if (cycleClosed) {
-      setError('Ciclo terminado');
+      setError('El ciclo seleccionado ya se encuentra cerrado.');
       return;
     }
 
@@ -96,150 +100,108 @@ function EnrollmentModule() {
     setError(null);
   };
 
-  const handleDownloadSheet = async () => {
-    if (!activeCycleId || students.length === 0) {
-      return;
-    }
-
-    setDownloadingSheet(true);
-    setError(null);
-
-    try {
-      const studentIds = students.map((student) => student.id);
-      const { blob, filename } = await studentService.generateAcademicCardSheet(activeCycleId, studentIds);
-      const objectUrl = window.URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = objectUrl;
-      anchor.download = filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.URL.revokeObjectURL(objectUrl);
-    } catch (err) {
-      if (err.response?.data instanceof Blob) {
-        try {
-          const payload = JSON.parse(await err.response.data.text());
-          setError(payload.error || 'No se pudo generar la plancha A4.');
-        } catch {
-          setError('No se pudo generar la plancha A4.');
-        }
-      } else {
-        setError(err.response?.data?.error || 'No se pudo generar la plancha A4.');
-      }
-    } finally {
-      setDownloadingSheet(false);
-    }
-  };
-
   const handleBulkEnrollmentSuccess = () => {
     fetchStudents(searchTerm, activeCycleId);
   };
 
   if (!isMatriculadorOrAdmin) {
-    return <div className={styles.noAccess}><h3>Acceso Denegado en el modulo matricula</h3></div>;
+    return (
+      <div className={styles.noAccess}>
+        <h3>Acceso restringido al módulo de Matrícula</h3>
+      </div>
+    );
   }
 
   return (
     <div className={styles.enrollmentModuleContainer}>
       <header className={styles.moduleHeader}>
-        <h2 className={styles.pageTitle}>Estudiantes matriculados</h2>
+        <div className={styles.titleBlock}>
+          <h2 className={styles.pageTitle}>Estudiantes Matriculados</h2>
+          <p className={styles.pageSubtitle}>
+            {activeCycleId && !loading
+              ? `${students.length} estudiante${students.length !== 1 ? 's' : ''} registrado${students.length !== 1 ? 's' : ''} en el ciclo`
+              : 'Gestión de inscripciones, carnets e importación masiva'}
+          </p>
+        </div>
 
         <div className={styles.cycleSelectorWrapper}>
-          <CycleManager onCycleSelected={handleCycleSelected} activeCycleId={activeCycleId} />
+          <CycleManager
+            onCycleSelected={handleCycleSelected}
+            activeCycleId={activeCycleId}
+            onCycleCreated={refreshCycles}
+          />
         </div>
       </header>
 
       {activeCycleId ? (
-        <div className={styles.studentTableCard}>
+        <section className={styles.studentTableCard}>
           <div className={styles.tableControlsBar}>
             <div className={styles.searchBarWrapper}>
               <StudentSearchBar onSearch={handleSearch} />
             </div>
 
-            <button
-              className={`${styles.enrollStudentButton} btn btn-primary`}
-              disabled={cycleClosed}
-              onClick={() => {
-                if (cycleClosed) {
-                  setError('Ciclo terminado');
-                  return;
-                }
-                setStudentToEdit(null);
-                setShowEnrollmentForm(true);
-              }}
-            >
-              Matricular Nuevo Estudiante
-            </button>
-          </div>
-
-          {cycleClosed && (
-            <div className={styles.cycleClosedNotice}>
-              Ciclo terminado
-            </div>
-          )}
-
-          <div className={styles.tableContent}>
-            {loading ? (
-              <div className={styles.enrollmentLoading}>Cargando estudiantes...</div>
-            ) : error ? (
-              <div className={`${styles.enrollmentError} alert alert-error`}>Error: {error}</div>
-            ) : students.length === 0 ? (
-              <div className={styles.noStudents}>No se encontraron estudiantes matriculados en este ciclo.</div>
-            ) : (
-              <StudentTable
-                students={students}
-                onEdit={handleEdit}
-                onView={handleViewStudent}
-              />
-            )}
-          </div>
-
-          <div className={styles.bottomActionsBar}>
-            <div className={styles.bottomActionsGroup}>
-              {/* <button
-                className={styles.sheetButton}
-                disabled={students.length === 0 || downloadingSheet}
-                onClick={handleDownloadSheet}
-              >
-                {downloadingSheet ? 'Generando plancha A4...' : `Generar plancha A4 de la lista (${students.length})`}
-              </button> */}
-
-              {/* <button
+            <div className={styles.actionsGroup}>
+              <button
+                type="button"
                 className={styles.importButton}
                 disabled={cycleClosed}
                 onClick={() => {
                   if (cycleClosed) {
-                    setError('Ciclo terminado');
+                    setError('El ciclo seleccionado ya se encuentra cerrado.');
                     return;
                   }
-
                   setShowBulkEnrollmentModal(true);
                 }}
               >
-                Importar Excel
-              </button> */}
-            </div>
-          </div>
+                <FileSpreadsheet size={16} />
+                <span>Importar Excel</span>
+              </button>
 
-          <h4 className={styles.tableFooterTitle}>LISTA DE ESTUDIANTES</h4>
-          <button
-                className={styles.importButton2}
+              <button
+                type="button"
+                className={styles.enrollStudentButton}
                 disabled={cycleClosed}
                 onClick={() => {
                   if (cycleClosed) {
-                    setError('Ciclo terminado');
+                    setError('El ciclo seleccionado ya se encuentra cerrado.');
                     return;
                   }
-
-                  setShowBulkEnrollmentModal(true);
+                  setStudentToEdit(null);
+                  setShowEnrollmentForm(true);
                 }}
               >
-                Importar Excel
+                <UserPlus size={16} />
+                <span>Matricular Estudiante</span>
               </button>
-        </div>
+            </div>
+          </div>
+
+          {cycleClosed && (
+            <div className={styles.cycleClosedNotice}>
+              <AlertCircle size={16} />
+              <span>Ciclo finalizado — solo lectura habilitada.</span>
+            </div>
+          )}
+
+          {loading ? (
+            <div className={styles.enrollmentLoading}>Cargando estudiantes...</div>
+          ) : error ? (
+            <div className={styles.enrollmentError}>Error: {error}</div>
+          ) : students.length === 0 ? (
+            <div className={styles.noStudents}>
+              No se encontraron estudiantes matriculados con los criterios actuales.
+            </div>
+          ) : (
+            <StudentTable
+              students={students}
+              onEdit={handleEdit}
+              onView={handleViewStudent}
+            />
+          )}
+        </section>
       ) : (
         <div className={styles.noCycleSelected}>
-          <p>Por favor, selecciona un ciclo para ver los estudiantes.</p>
+          <p>Selecciona o crea un ciclo académico para visualizar y matricular estudiantes.</p>
         </div>
       )}
 

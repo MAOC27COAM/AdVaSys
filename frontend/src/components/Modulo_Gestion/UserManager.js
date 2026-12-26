@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
-import { UserRound } from 'lucide-react';
+import { UserRound, Download, CreditCard } from 'lucide-react';
 import { userService } from '../../services/userService';
 import ColumnBar from './ColumnBar';
 import styles from './UserManager.module.css';
@@ -161,6 +161,21 @@ const FILTER_CONFIG = {
     ],
     clearValue: [],
   },
+};
+
+const MODALITY_LABELS = {
+  PRE_U: 'Pre-U',
+  SECUNDARIA: 'Secundaria',
+  PRIMERA_OPCION: '1ra Opción',
+  COAR: 'COAR',
+  BECA_18: 'Beca 18',
+  PRIMARIA: 'Primaria',
+};
+
+const STATUS_LABELS = {
+  ACTIVE: 'Activo',
+  RETIRED: 'Retirado',
+  OBSERVATION: 'Observación',
 };
 
 const AGREEMENT_TYPE_LABELS = {
@@ -327,7 +342,7 @@ function UserManager() {
     enrollmentDate: (u) => u.enrollmentDate
       ? new Date(u.enrollmentDate).toLocaleDateString('es-PE', { timeZone: 'UTC' })
       : '-',
-    modality: (u) => u.modality,
+    modality: (u) => MODALITY_LABELS[u.modality] || u.modality || '-',
     group: (u) => u.group,
     schedule: (u) => {
       const labels = { TURNO_MANANA: 'Mañana', TURNO_TARDE: 'Tarde', TURNO_COMPLETO: 'Completo' };
@@ -346,7 +361,7 @@ function UserManager() {
               : styles.statusObservation
         }`}
       >
-        {u.status}
+        {STATUS_LABELS[u.status] || u.status}
       </span>
     ),
     debtLabel: (u) => (
@@ -465,7 +480,9 @@ function UserManager() {
   if (!activeCycleId) {
     return (
       <div className={styles.userManager}>
-        <div className={styles.emptyState}>Selecciona un ciclo en Matricula para ver estudiantes.</div>
+        <div className={styles.emptyState}>
+          Selecciona un ciclo académico en la barra superior para consultar usuarios.
+        </div>
       </div>
     );
   }
@@ -476,29 +493,47 @@ function UserManager() {
 
   return (
     <div className={styles.userManager}>
-      <h2 className={styles.title}>Estudiantes del ciclo activo</h2>
+      <header className={styles.pageHeader}>
+        <div>
+          <h2 className={styles.title}>Estudiantes del Ciclo Activo</h2>
+          <p className={styles.subtitle}>
+            Arrastra las columnas entre barras para personalizar la tabla o haz clic en ellas para filtrar
+          </p>
+        </div>
+        <div className={styles.topActionsBar}>
+          <button
+            type="button"
+            onClick={() => navigate('/dashboard/usuarios/administrativos')}
+            className={styles.adminUsersButton}
+            title="Gestionar personal administrativo y docentes"
+          >
+            <UserRound size={16} />
+            <span>Personal Administrativo</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleGenerateCards}
+            disabled={users.length === 0 || downloadingSheet}
+            className={styles.sheetButton}
+          >
+            <CreditCard size={16} />
+            <span>
+              {downloadingSheet ? 'Generando plancha...' : `Carnets (${users.length})`}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportTable}
+            disabled={exporting}
+            className={styles.exportButton}
+          >
+            <Download size={16} />
+            <span>{exporting ? 'Exportando...' : 'Exportar Excel'}</span>
+          </button>
+        </div>
+      </header>
 
       {error && <div className={styles.errorMessage}>{error}</div>}
-
-      <div className={styles.topActionsBar}>
-        <button
-          onClick={() => navigate('/dashboard/usuarios/administrativos')}
-          className={styles.adminUsersButton}
-          title="Gestionar usuarios administrativo"
-        >
-          <UserRound size={18} />
-        </button>
-        <button
-          onClick={handleGenerateCards}
-          disabled={users.length === 0 || downloadingSheet}
-          className={styles.sheetButton}
-        >
-          {downloadingSheet ? 'Generando plancha...' : `Generar plancha carnets (${users.length})`}
-        </button>
-        <button onClick={handleExportTable} disabled={exporting} className={styles.exportButton}>
-          {exporting ? 'Exportando...' : 'Exportar tabla'}
-        </button>
-      </div>
 
       <div className={styles.barsContainer}>
         <ColumnBar
@@ -508,7 +543,7 @@ function UserManager() {
           filterConfigs={FILTER_CONFIG}
           filterValues={filters}
           onFilterChange={handleFilterChange}
-          // barLabel="Columnas ocultas"
+          barLabel="Disponibles"
           variant="hidden"
           onDrop={handleDrop}
           availableFilterValues={availableFilterValues}
@@ -520,7 +555,7 @@ function UserManager() {
           filterConfigs={FILTER_CONFIG}
           filterValues={filters}
           onFilterChange={handleFilterChange}
-          // barLabel="Columnas visibles"
+          barLabel="En tabla"
           variant="visible"
           onDrop={handleDrop}
           availableFilterValues={availableFilterValues}

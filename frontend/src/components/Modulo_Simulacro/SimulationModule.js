@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Routes, Route, useOutletContext, NavLink, useParams, useLocation, Link } from 'react-router-dom';
+import { Plus, Trash2, Upload } from 'lucide-react';
 import styles from './SimulationModule.module.css';
 import { simulationService } from '../../services/simulationService';
 import SimulationInstanceUpload from './SimulationInstanceUpload';
@@ -29,6 +30,7 @@ function SimulationModule() {
     }
 
     fetchAllSimulationEvents();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCycleId]);
 
   useEffect(() => {
@@ -37,6 +39,7 @@ function SimulationModule() {
     } else {
       setSimulationInstances([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedEventId, activeCycleId]);
 
   const fetchAllSimulationEvents = async () => {
@@ -47,7 +50,7 @@ function SimulationModule() {
       setAllSimulationEvents(data);
       setSelectedEventId(data.length > 0 ? data[0].id : null);
     } catch (err) {
-      setError(err.response?.data?.error || 'Error al cargar los eventos de simulacro');
+      setError(err.response?.data?.error || 'Error al cargar los eventos de simulacro.');
     } finally {
       setEventsLoading(false);
     }
@@ -60,7 +63,7 @@ function SimulationModule() {
       const data = await simulationService.getSimulationInstancesByEvent(eventId, activeCycleId);
       setSimulationInstances(data);
     } catch (err) {
-      setError(err.response?.data?.error || 'Error al cargar el historial de archivos');
+      setError(err.response?.data?.error || 'Error al cargar el historial de archivos.');
     } finally {
       setInstancesLoading(false);
     }
@@ -72,11 +75,11 @@ function SimulationModule() {
 
   const handleDeleteEvent = async (eventId, eventName, event) => {
     event.stopPropagation();
-    const confirmDelete = window.confirm(`Estas seguro de que deseas eliminar el evento "${eventName}"? Se borraran todos los resultados asociados.`);
+    const confirmDelete = window.confirm(
+      `¿Estás seguro de que deseas eliminar el evento "${eventName}"? Se borrarán todos los resultados asociados.`
+    );
 
-    if (!confirmDelete) {
-      return;
-    }
+    if (!confirmDelete) return;
 
     try {
       await simulationService.deleteSimulationEvent(eventId);
@@ -97,15 +100,17 @@ function SimulationModule() {
 
   const handleDeleteInstance = async (instanceId, event) => {
     event.stopPropagation();
-    const confirmDelete = window.confirm('Estas seguro de que deseas eliminar la instancia de simulacro? Esta accion no se puede deshacer.');
+    const confirmDelete = window.confirm(
+      '¿Estás seguro de que deseas eliminar esta instancia de simulacro? Esta acción no se puede deshacer.'
+    );
 
-    if (!confirmDelete) {
-      return;
-    }
+    if (!confirmDelete) return;
 
     try {
       await simulationService.deleteSimulationInstance(instanceId);
-      setSimulationInstances((prev) => prev.filter((instance) => Number(instance.id) !== Number(instanceId)));
+      setSimulationInstances((prev) =>
+        prev.filter((instance) => Number(instance.id) !== Number(instanceId))
+      );
     } catch (err) {
       setError(err.response?.data?.error || 'No se pudo eliminar la instancia de simulacro.');
     }
@@ -115,7 +120,9 @@ function SimulationModule() {
     return (
       <div className={styles.simulationModule}>
         <h2 className={styles.moduleTitle}>Simulacros</h2>
-        <div className={styles.errorMessage}>Selecciona un ciclo en Matricula para trabajar este modulo.</div>
+        <div className={styles.emptyNotice}>
+          Selecciona un ciclo académico en la barra superior para gestionar simulacros.
+        </div>
       </div>
     );
   }
@@ -129,7 +136,12 @@ function SimulationModule() {
         activeCycleId={activeCycleId}
       />
 
-      <h2 className={styles.moduleTitle}>Simulacros</h2>
+      <header className={styles.pageHeader}>
+        <h2 className={styles.moduleTitle}>Simulacros</h2>
+        <p className={styles.moduleSubtitle}>
+          Gestión de eventos de evaluación, importación de claves y resultados por ciclo
+        </p>
+      </header>
 
       {(userRole === 'admin' || userRole === 'matriculador' || userRole === 'kami') && (
         <StudentSearchBar activeCycleId={activeCycleId} />
@@ -141,15 +153,17 @@ function SimulationModule() {
             <div className={styles.leftSectionHeader}>
               <h4>Eventos de Simulacro</h4>
               <button
+                type="button"
                 onClick={() => setCreateModalOpen(true)}
                 className={styles.addEventButton}
-                aria-label="Crear Nuevo Evento de Simulacro"
+                aria-label="Crear nuevo evento de simulacro"
+                title="Nuevo evento"
               >
-                +
+                <Plus size={16} />
               </button>
             </div>
 
-            {eventsLoading && <p>Cargando eventos...</p>}
+            {eventsLoading && <p className={styles.mutedText}>Cargando eventos...</p>}
             {error && !eventsLoading && <p className={styles.errorMessage}>{error}</p>}
 
             {allSimulationEvents.length > 0 ? (
@@ -157,36 +171,43 @@ function SimulationModule() {
                 {allSimulationEvents.map((eventItem) => (
                   <li key={eventItem.id} className={styles.modalityItem}>
                     <button
+                      type="button"
                       onClick={() => handleEventSelect(eventItem.id)}
-                      className={`${styles.modalityButton} ${eventItem.id === selectedEventId ? styles.selected : ''}`}
+                      className={`${styles.modalityButton} ${
+                        eventItem.id === selectedEventId ? styles.selected : ''
+                      }`}
                     >
                       {eventItem.name}
                     </button>
 
                     {(userRole === 'admin' || userRole === 'kami') && (
                       <button
+                        type="button"
                         className={styles.deleteEventButton}
-                        onClick={(event) => handleDeleteEvent(eventItem.id, eventItem.name, event)}
-                        title="Eliminar Evento"
+                        onClick={(event) =>
+                          handleDeleteEvent(eventItem.id, eventItem.name, event)
+                        }
+                        title="Eliminar evento"
+                        aria-label={`Eliminar evento ${eventItem.name}`}
                       >
-                        🗑️
+                        <Trash2 size={15} />
                       </button>
                     )}
                   </li>
                 ))}
               </ul>
             ) : (
-              !eventsLoading && <p>No hay eventos creados.</p>
+              !eventsLoading && <p className={styles.mutedText}>No hay eventos creados.</p>
             )}
           </div>
 
           {selectedEventId && (
             <div className={styles.leftSection}>
               <div className={styles.leftSectionHeader}>
-                <h4>Historial de Archivos Subidos</h4>
+                <h4>Archivos Importados</h4>
               </div>
 
-              {instancesLoading && <p>Cargando historial...</p>}
+              {instancesLoading && <p className={styles.mutedText}>Cargando historial...</p>}
 
               {simulationInstances.length > 0 ? (
                 <ul className={styles.modalityList}>
@@ -194,24 +215,32 @@ function SimulationModule() {
                     <li key={instance.id} className={styles.modalityItem}>
                       <NavLink
                         to={`/dashboard/simulacros/resultados/${instance.id}`}
-                        className={({ isActive }) => `${styles.eventLink} ${isActive ? styles.activeEventLink : ''}`}
+                        className={({ isActive }) =>
+                          `${styles.eventLink} ${isActive ? styles.activeEventLink : ''}`
+                        }
                       >
                         {instance.fileName}
                       </NavLink>
                       {(userRole === 'admin' || userRole === 'kami') && (
                         <button
+                          type="button"
                           className={styles.deleteEventButton}
                           onClick={(event) => handleDeleteInstance(instance.id, event)}
-                          title="Eliminar Instancia de Simulacion"
+                          title="Eliminar instancia"
+                          aria-label={`Eliminar ${instance.fileName}`}
                         >
-                          🗑️
+                          <Trash2 size={15} />
                         </button>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                !instancesLoading && <p>No hay archivos para este evento en el ciclo activo.</p>
+                !instancesLoading && (
+                  <p className={styles.mutedText}>
+                    Sin archivos cargados para este evento.
+                  </p>
+                )
               )}
             </div>
           )}
@@ -221,7 +250,12 @@ function SimulationModule() {
           <Routes>
             <Route
               index
-              element={<EventDashboard selectedEventId={selectedEventId} allSimulationEvents={allSimulationEvents} />}
+              element={
+                <EventDashboard
+                  selectedEventId={selectedEventId}
+                  allSimulationEvents={allSimulationEvents}
+                />
+              }
             />
             <Route
               path=":eventId/upload"
@@ -236,11 +270,21 @@ function SimulationModule() {
             />
             <Route
               path="resultados/:instanceId"
-              element={<SimulationResultsViewer activeCycleId={activeCycleId} userRole={userRole} />}
+              element={
+                <SimulationResultsViewer
+                  activeCycleId={activeCycleId}
+                  userRole={userRole}
+                />
+              }
             />
             <Route
               path="estado-academico/:studentId"
-              element={<EstadoAcademicoView activeCycleId={activeCycleId} userRole={userRole} />}
+              element={
+                <EstadoAcademicoView
+                  activeCycleId={activeCycleId}
+                  userRole={userRole}
+                />
+              }
             />
           </Routes>
         </div>
@@ -254,13 +298,23 @@ function EventDashboard({ selectedEventId, allSimulationEvents }) {
   const uploadState = location.state;
 
   if (!selectedEventId) {
-    return <h3>Selecciona un evento de la lista o crea uno nuevo.</h3>;
+    return (
+      <div className={styles.eventDashboard}>
+        <p className={styles.mutedText}>
+          Selecciona un evento de simulacro en el panel izquierdo o crea uno nuevo.
+        </p>
+      </div>
+    );
   }
 
   const selectedEvent = allSimulationEvents.find((event) => event.id === selectedEventId);
 
   if (!selectedEvent) {
-    return <h3>Evento no encontrado.</h3>;
+    return (
+      <div className={styles.eventDashboard}>
+        <p className={styles.mutedText}>Evento no encontrado.</p>
+      </div>
+    );
   }
 
   return (
@@ -271,25 +325,33 @@ function EventDashboard({ selectedEventId, allSimulationEvents }) {
           <p>Resultados importados correctamente.</p>
           {uploadState.instanceId && (
             <Link to={`/dashboard/simulacros/resultados/${uploadState.instanceId}`}>
-              Ver resultados importados
+              Ver resultados importados →
             </Link>
           )}
         </div>
       )}
-      <p>Has seleccionado un evento. Ahora puedes subir un nuevo archivo de resultados para este ciclo.</p>
+      <p className={styles.dashboardDesc}>
+        Sube una nueva plantilla de respuestas para calificar y publicar resultados de este evento.
+      </p>
       <NavLink to={`${selectedEventId}/upload`} className={styles.uploadActionLink}>
-        + Subir Nuevos Resultados
+        <Upload size={17} />
+        <span>Subir Nuevos Resultados</span>
       </NavLink>
     </div>
   );
 }
 
-function SimulationInstanceUploadWrapper({ activeCycleId, userRole, allSimulationEvents, onUploadComplete }) {
+function SimulationInstanceUploadWrapper({
+  activeCycleId,
+  userRole,
+  allSimulationEvents,
+  onUploadComplete,
+}) {
   const { eventId } = useParams();
   const currentEvent = allSimulationEvents.find((event) => String(event.id) === eventId);
 
   if (!currentEvent) {
-    return <p>Cargando evento o evento no encontrado...</p>;
+    return <p className={styles.mutedText}>Cargando evento...</p>;
   }
 
   return (

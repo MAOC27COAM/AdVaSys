@@ -20,16 +20,15 @@
   flex-wrap: wrap;
 }
 
-.title {
+.title,
+.moduleTitle {
   margin: 0;
-    font-size: 1.8rem;
-    color: white;
-    margin-bottom: var(--spacing-xl);
-    border-left: 5px solid #f97316; /* Naranja institucional */
-    padding-left: 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  border-left: 4px solid var(--color-accent);
+  padding-left: 14px;
+  line-height: 1.25;
 }
 
 .subtitle {
@@ -187,17 +186,6 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
   border: 1px solid transparent;
-}
-.moduleTitle {
-    margin: 0;
-    font-size: 1.8rem;
-    color: white;
-    margin-bottom: var(--spacing-xl);
-    border-left: 5px solid #f97316; /* Naranja institucional */
-    padding-left: 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 }
 /* Estados */
 

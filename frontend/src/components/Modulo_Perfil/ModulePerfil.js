@@ -2,14 +2,22 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { PerfilService } from '../../services/PerfilService';
 import { QRCodeSVG } from 'qrcode.react';
-import { X, Maximize2, Loader2, UserCircle, Award, MapPin, Phone, Mail, Fingerprint } from 'lucide-react';
+import { X, Maximize2, UserCircle, MapPin, Phone, Mail, Fingerprint } from 'lucide-react';
 import styles from './ModulePerfil.module.css';
-import StudentAttendanceHistory from '../Modulo_Asistencia/StudentAttendanceHistory';
 
 const TURNO_LABELS = {
   TURNO_MANANA: 'Turno mañana',
   TURNO_TARDE: 'Turno tarde',
   TURNO_COMPLETO: 'Turno completo',
+};
+
+const MODALITY_LABELS = {
+  PRE_U: 'Pre-U',
+  SECUNDARIA: 'Secundaria',
+  PRIMERA_OPCION: 'Primera Opción',
+  COAR: 'COAR',
+  BECA_18: 'Beca 18',
+  PRIMARIA: 'Primaria',
 };
 
 function PerfilModule() {
@@ -26,12 +34,11 @@ function PerfilModule() {
     setError(null);
     try {
       const response = await PerfilService.getStudentById(user.id);
-      
-      // MAPEO: Ajustamos los datos de la DB al estado del componente
+
       const mappedData = {
         nombres: response.firstName,
         apellidos: response.lastName,
-        dni: response.documentId, // Importante para el QR
+        dni: response.documentId,
         email: response.email,
         telefono: response.phone,
         fotoUrl: response.profilePictureUrl,
@@ -39,12 +46,12 @@ function PerfilModule() {
         turno: response.studentProfile?.schedule,
         edad: response.studentProfile?.age,
         ciclo: response.cycleEnrollments?.[0]?.cycle?.name || 'Sin ciclo asignado',
-        direccion: response.address
+        direccion: response.address,
       };
-      
+
       setProfileData(mappedData);
     } catch (err) {
-      console.error("Error al cargar perfil:", err);
+      console.error('Error al cargar perfil:', err);
       setError(err.response?.data?.error || 'No se pudo cargar la información del perfil.');
     } finally {
       setLoading(false);
@@ -55,12 +62,12 @@ function PerfilModule() {
     fetchProfileInfo();
   }, [fetchProfileInfo]);
 
-  const toggleQrMaximize = () => setIsQrMaximized(!isQrMaximized);
+  const toggleQrMaximize = () => setIsQrMaximized((prev) => !prev);
 
   if (loading) {
     return (
       <div className={styles.loaderContainer}>
-        <div className={styles.spinner}></div>
+        <div className={styles.spinner} />
         <p>Sincronizando datos académicos...</p>
       </div>
     );
@@ -70,7 +77,9 @@ function PerfilModule() {
     return (
       <div className={styles.errorContainer}>
         <p className={styles.inlineError}>{error}</p>
-        <button onClick={fetchProfileInfo} className={styles.uploadBtn}>Reintentar</button>
+        <button type="button" onClick={fetchProfileInfo} className={styles.uploadBtn}>
+          Reintentar
+        </button>
       </div>
     );
   }
@@ -80,45 +89,48 @@ function PerfilModule() {
   return (
     <div className={styles.profileContainer}>
       <div className={styles.scrollableContent}>
-        
-        {/* HERO SECTION */}
         <section className={styles.profileHero}>
           <div className={styles.heroOverlay}>
             <div className={styles.avatarWrapper}>
               {profileData.fotoUrl ? (
-                <img src={profileData.fotoUrl} alt="Perfil" className={styles.avatarImg} />
+                <img src={profileData.fotoUrl} alt="Foto de perfil" className={styles.avatarImg} />
               ) : (
-                <UserCircle size={120} color="#9ca3af" strokeWidth={1} />
+                <UserCircle size={112} color="#94a3b8" strokeWidth={1.2} />
               )}
             </div>
             <div className={styles.heroText}>
-              {/* <span className={styles.studentBadge}>{profileData.ciclo}</span> */}
-              <h2>{profileData.nombres} {profileData.apellidos}</h2>
-              <p className={styles.heroDescription}>Estudiante de la Academia Vallejo</p>
+              <span className={styles.studentBadge}>{profileData.ciclo}</span>
+              <h2>
+                {profileData.nombres} {profileData.apellidos}
+              </h2>
+              <p className={styles.heroDescription}>Estudiante de la Academia Aduni Vallejo</p>
             </div>
           </div>
         </section>
 
-        {/* INFO SECTION */}
         <div className={styles.infoSection}>
-          
-          {/* Datos Personales */}
           <div className={styles.infoGrid}>
             <div className={styles.infoCard}>
-              <label><Fingerprint size={12} style={{marginRight: 5}}/> DNI / Documento</label>
-              <p>{profileData.dni}</p>
+              <label>
+                <Fingerprint size={13} /> DNI / Documento
+              </label>
+              <p className={styles.monoValue}>{profileData.dni}</p>
             </div>
             <div className={styles.infoCard}>
-              <label><Mail size={12} style={{marginRight: 5}}/> Correo Institucional</label>
+              <label>
+                <Mail size={13} /> Correo Institucional
+              </label>
               <p>{profileData.email || 'No asignado'}</p>
             </div>
             <div className={styles.infoCard}>
-              <label><Phone size={12} style={{marginRight: 5}}/> Teléfono</label>
-              <p>{profileData.telefono || 'No registrado'}</p>
+              <label>
+                <Phone size={13} /> Teléfono
+              </label>
+              <p className={styles.monoValue}>{profileData.telefono || 'No registrado'}</p>
             </div>
             <div className={styles.infoCard}>
               <label>Modalidad</label>
-              <p>{profileData.modalidad?.replace('_', ' ') || 'No definida'}</p>
+              <p>{MODALITY_LABELS[profileData.modalidad] || profileData.modalidad?.replace('_', ' ') || 'No definida'}</p>
             </div>
             <div className={styles.infoCard}>
               <label>Turno</label>
@@ -126,59 +138,66 @@ function PerfilModule() {
             </div>
             <div className={styles.infoCard}>
               <label>Edad</label>
-              <p>{profileData.edad ? `${profileData.edad} años` : '--'}</p>
+              <p>{profileData.edad ? `${profileData.edad} años` : '—'}</p>
             </div>
             <div className={`${styles.infoCard} ${styles.fullWidth}`}>
-              <label><MapPin size={12} style={{marginRight: 5}}/> Dirección</label>
+              <label>
+                <MapPin size={13} /> Dirección
+              </label>
               <p>{profileData.direccion || 'Dirección no especificada'}</p>
             </div>
           </div>
 
-          {/* QR Card */}
           <div className={styles.qrCard}>
-            <h4>Firma Digital (Asistencia)</h4>
-            <div className={styles.qrWrapper} onClick={toggleQrMaximize}>
-              <QRCodeSVG 
-                value={profileData.dni || "00000000"} 
-                size={140} 
-                level="H" 
+            <h4>Pase Digital de Asistencia</h4>
+            <button
+              type="button"
+              className={styles.qrWrapper}
+              onClick={toggleQrMaximize}
+              aria-label="Ampliar código QR de asistencia"
+            >
+              <QRCodeSVG
+                value={profileData.dni || '00000000'}
+                size={148}
+                level="H"
                 includeMargin={false}
               />
               <div className={styles.qrOverlay}>
-                <Maximize2 size={24} color="#fff" />
+                <Maximize2 size={22} />
+                <span>Ampliar</span>
               </div>
-            </div>
-            <p>Toca el código para expandir al marcar tu entrada</p>
+            </button>
+            <p>Toca el código QR para ampliarlo al registrar tu ingreso</p>
           </div>
         </div>
-
-        {/* <div className={styles.attendanceSection}>
-          <StudentAttendanceHistory
-            title="Mi historial de asistencia"
-            embedded
-          />
-        </div> */}
       </div>
 
-      {/* MODAL QR MAXIMIZADO */}
       {isQrMaximized && (
-        <div className={styles.maximizedOverlay} onClick={toggleQrMaximize}>
-          <div className={styles.maximizedContent} onClick={e => e.stopPropagation()}>
-            <button className={styles.closeMaxBtn} onClick={toggleQrMaximize}>
-              <X size={40} />
+        <div
+          className={styles.maximizedOverlay}
+          onClick={toggleQrMaximize}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className={styles.maximizedContent} onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className={styles.closeMaxBtn}
+              onClick={toggleQrMaximize}
+              aria-label="Cerrar código QR"
+            >
+              <X size={22} />
             </button>
-            <h3 style={{color: '#0f172a', marginBottom: 20}}>Control de Asistencia</h3>
+            <h3 className={styles.maximizedTitle}>Control de Asistencia</h3>
             <div className={styles.giantQr}>
-              <QRCodeSVG 
-                value={profileData.dni || "00000000"} 
-                size={window.innerWidth < 500 ? 280 : 400} 
+              <QRCodeSVG
+                value={profileData.dni || '00000000'}
+                size={320}
                 level="H"
                 includeMargin={true}
               />
             </div>
-            <div style={{marginTop: 20, color: '#1e293b', fontWeight: 'bold', fontSize: '1.2rem'}}>
-              DNI: {profileData.dni}
-            </div>
+            <div className={styles.maximizedDni}>DNI: {profileData.dni}</div>
           </div>
         </div>
       )}

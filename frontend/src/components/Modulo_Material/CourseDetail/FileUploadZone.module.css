@@ -1,68 +1,68 @@
+/* FileUploadZone.module.css */
+
 .uploadCard {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 12px;
+  background: var(--color-bg-surface);
+  border-radius: var(--border-radius-lg);
   padding: 20px;
   width: 100%;
-  max-width: 500px;
-  margin: auto;
 }
+
 .formContainer {
-  max-height: 85vh;      /* 🛡️ Limita el alto al 85% de la pantalla */
-  overflow-y: auto;      /* Permite ver el resto del formulario si es largo */
-  padding: 24px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background: #1e293b;
-  border-radius: 16px;
+  background: var(--color-bg-surface);
+  border-radius: var(--border-radius-lg);
 }
+
 .header {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .header h3 {
-  color: #f1f5f9;
-  margin-bottom: 5px;
+  color: var(--color-text-primary);
+  font-size: 1.05rem;
+  margin-bottom: 4px;
 }
 
 .header p {
-  color: #94a3b8;
-  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
 }
 
-/* FORM */
 .form {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 14px;
 }
 
-/* DROP ZONE */
 .dropZone {
   position: relative;
-  border: 2px dashed #334155;
-  border-radius: 10px;
-  padding: 25px;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--border-radius-lg);
+  padding: 26px 20px;
   text-align: center;
-  background: #020617;
-  transition: all 0.2s ease;
+  background: var(--color-background-dark);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .dropZone:hover {
-  border-color: #f59e0b;
+  border-color: var(--color-accent-border);
+  background: rgba(249, 115, 22, 0.05);
 }
 
 .hasFile {
-  border-color: #22c55e;
+  border-color: rgba(34, 197, 94, 0.45);
 }
 
 .dragging {
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.08);
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
 }
 
-/* INPUT HIDDEN */
 .hiddenInput {
   display: none;
 }
@@ -73,67 +73,80 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  color: #94a3b8;
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
 }
 
 .icon {
-  font-size: 2rem;
+  font-size: 1.85rem;
 }
 
 .fileInfo {
   display: flex;
   flex-direction: column;
-  color: #f1f5f9;
+  color: var(--color-text-primary);
+  font-weight: 600;
 }
 
 .fileInfo small {
-  color: #64748b;
+  color: var(--color-text-muted);
+  font-weight: 400;
 }
 
-/* REMOVE BTN */
 .removeBtn {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  background: #e11d48;
-  border: none;
-  color: white;
-  width: 25px;
-  height: 25px;
-  border-radius: 50%;
+  top: 10px;
+  right: 10px;
+  background: var(--color-error-soft);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   cursor: pointer;
 }
 
-/* INPUT */
+.removeBtn:hover {
+  background: var(--color-error);
+  color: #ffffff;
+}
+
 .inputGroup {
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 
 .inputGroup label {
-  color: #cbd5f5;
-  font-size: 0.85rem;
-  margin-bottom: 5px;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .input {
-  background: #020617;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 10px;
-  color: white;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  height: 40px;
+  padding: 0 12px;
+  color: var(--color-text-primary);
+  font-size: 0.875rem;
+  outline: none;
 }
 
-/* ERROR */
+.input:focus {
+  border-color: var(--color-accent);
+}
+
 .error {
-  background: #7f1d1d;
+  background: var(--color-error-soft);
+  border: 1px solid rgba(239, 68, 68, 0.3);
   color: #fecaca;
-  padding: 10px;
-  border-radius: 6px;
-  font-size: 0.85rem;
+  padding: 10px 14px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.84rem;
 }
 
-/* ACTIONS */
 .actions {
   display: flex;
   justify-content: flex-end;
@@ -141,25 +154,39 @@
 }
 
 .cancel {
-  background: #1e293b;
-  border: none;
-  color: #cbd5f5;
-  padding: 8px 14px;
-  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--border-radius-md);
+  font-size: 0.84rem;
+  font-weight: 600;
   cursor: pointer;
+}
+
+.cancel:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .submit {
-  background: #f59e0b;
+  background: var(--color-accent);
   border: none;
-  color: #020617;
-  padding: 8px 14px;
-  border-radius: 6px;
+  color: #ffffff;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--border-radius-md);
   cursor: pointer;
-  font-weight: 500;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--color-accent-dark);
 }
 
 .submit:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }

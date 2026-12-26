@@ -1,194 +1,170 @@
 /* SimulationResultsViewer.module.css */
 
 .simulationResultsViewer {
-  padding: 2rem;
-  background: rgba(15, 23, 42, 0.9);
-  border-radius: 16px;
-  color: #f8fafc;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  margin: 20px;
-  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--color-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 14px;
 }
 
 .header h3 {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   margin: 0;
-  font-weight: 600;
-  color: #fff;
-  border-left: 4px solid #3b82f6;
-  padding-left: 15px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  border-left: 4px solid var(--color-accent);
+  padding-left: 12px;
 }
 
 .metaLine {
-  margin: 0.35rem 0 0;
-  color: #94a3b8;
-  font-size: 0.9rem;
+  margin: 4px 0 0;
+  padding-left: 16px;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
 }
 
 .filtersRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1.25rem;
+  gap: 14px;
 }
 
 .filtersRow label {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-  color: #cbd5e1;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary);
 }
 
 .filtersRow select {
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #f8fafc;
-  border-radius: 8px;
-  padding: 8px 10px;
-  min-width: 140px;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  border-radius: var(--border-radius-md);
+  height: 38px;
+  padding: 0 12px;
+  min-width: 150px;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.filtersRow select:focus {
+  border-color: var(--color-accent);
 }
 
 .exportButton {
-  background: #3b82f6;
-  color: white;
+  background: var(--color-accent);
+  color: #ffffff;
   border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--border-radius-md);
   font-weight: 600;
+  font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
+  transition: background var(--transition-fast), transform var(--transition-fast);
+  box-shadow: var(--shadow-accent);
 }
 
 .exportButton:hover:not(:disabled) {
-  background: #2563eb;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+  background: var(--color-accent-dark);
+  transform: translateY(-1px);
 }
 
 .exportButton:disabled {
-  background: #475569;
+  opacity: 0.55;
+  box-shadow: none;
   cursor: not-allowed;
-  opacity: 0.7;
+}
+
+.exportIcon {
+  font-size: 1rem;
 }
 
 .tableContainer {
   width: 100%;
-  overflow-x: auto; /* Scroll horizontal solo aquí */
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow-x: auto;
+  border-radius: var(--border-radius-lg);
+  border: 1px solid var(--color-border-subtle);
+  background: rgba(11, 17, 32, 0.45);
 }
 
 .resultsTable {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+  border-collapse: collapse;
 }
 
 .resultsTable th {
-  background: rgba(30, 41, 59, 1);
-  padding: 14px 16px;
+  background: #0f172a;
+  padding: 12px 14px;
   text-align: left;
-  font-size: 0.85rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
   white-space: nowrap;
 }
 
 .resultsTable td {
-  padding: 14px 16px;
-  font-size: 0.95rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(30, 41, 59, 0.4);
+  padding: 12px 14px;
+  font-size: 0.85rem;
+  color: var(--color-text-primary);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.resultsTable tbody tr:hover {
+  background: rgba(255, 255, 255, 0.035);
 }
 
 .studentName {
-  font-weight: 500;
-  color: #e2e8f0;
+  font-weight: 600;
+  color: var(--color-text-primary);
 }
 
-.highlightScore, .rankCell {
+.highlightScore,
+.rankCell {
   font-weight: 700;
-  color: #60a5fa !important;
+  font-family: var(--font-mono);
+  color: #93c5fd !important;
 }
 
 .notaCell {
   font-weight: 700;
-  color: #f97316 !important;
+  font-family: var(--font-mono);
+  color: var(--color-accent) !important;
 }
 
-.loadingMessage, .errorMessage, .noData {
+.loadingMessage,
+.errorMessage,
+.noData {
   text-align: center;
-  padding: 40px;
-  background: rgba(30, 41, 59, 0.3);
-  border-radius: 12px;
-  color: #94a3b8;
-  margin: 20px;
+  padding: 32px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--border-radius-lg);
+  color: var(--color-text-secondary);
 }
 
 .errorMessage {
-  border: 1px solid #ef4444;
-  color: #f87171;
-}
-
-@media (max-width: 768px) {
-  .simulationResultsViewer {
-    padding: 1rem;
-    margin: 10px;
-  }
-}
-/* Botón estilo Naranja (según la imagen) */
-.exportButton {
-  background: linear-gradient(180deg, #ff8a2b 0%, #f37021 100%);
-  color: #ffffff;
-  border: none;
-  padding: 6px 16px; /* Más pequeño y estilizado como el de la imagen */
-  border-radius: 8px; /* Bordes redondeados sutiles */
-  font-weight: 600;
-  font-size: 0.85rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s ease-in-out;
-  box-shadow: 0 4px 15px rgba(243, 112, 33, 0.3); /* Resplandor naranja */
-  text-transform: none;
-}
-
-.exportButton:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
-  box-shadow: 0 6px 20px rgba(243, 112, 33, 0.4);
-}
-
-.exportButton:active {
-  transform: translateY(0);
-}
-
-.exportButton:disabled {
-  background: #555;
-  box-shadow: none;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* El icono dentro del botón (ajuste opcional) */
-.exportIcon {
-  font-size: 1.1rem;
+  border-style: solid;
+  border-color: rgba(239, 68, 68, 0.3);
+  background: var(--color-error-soft);
+  color: #fecaca;
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import styles from './SimulationInstanceUpload.module.css'; // Reutilizando estilos por ahora
+import styles from './SimulationInstanceUpload.module.css';
 
 const AnswerKeyModal = ({ totalQuestions, initialAnswerKey, onSave, onClose }) => {
   const [answers, setAnswers] = useState(initialAnswerKey);
@@ -9,37 +9,46 @@ const AnswerKeyModal = ({ totalQuestions, initialAnswerKey, onSave, onClose }) =
   }, [initialAnswerKey]);
 
   const handleAnswerChange = (qNum, value) => {
-    setAnswers(prev => ({ ...prev, [qNum]: value.toUpperCase() }));
+    setAnswers((prev) => ({ ...prev, [qNum]: value.toUpperCase() }));
   };
 
   const saveAndClose = () => {
     onSave(answers);
   };
 
-  const options = ['A', 'B', 'C', 'D', 'E']; // Opciones comunes, ajustar si es necesario
-  const filasDeseadas = 25//Math.ceil(totalQuestions / 6); // Ajustar número de filas según total de preguntas
+  const options = ['A', 'B', 'C', 'D', 'E'];
+
   return (
-    <div className={styles.modalOverlay}>
-      <div className={styles.modalContent}>
+    <div className={styles.modalOverlay} onClick={onClose}>
+      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
         <h4>Definir Clave de Respuestas</h4>
-        <p>Introduce la alternativa correcta para cada pregunta.</p>
-        <div className={styles.answerKeyGrid} style={{ gridTemplateRows: `repeat(${filasDeseadas}, auto)` }}>
-          {Array.from({ length: totalQuestions }, (_, i) => i + 1).map(qNum => (
+        <p>Selecciona la alternativa correcta para cada una de las {totalQuestions} preguntas.</p>
+        <div className={styles.answerKeyGrid}>
+          {Array.from({ length: totalQuestions }, (_, i) => i + 1).map((qNum) => (
             <div key={qNum} className={styles.questionInput}>
-              <label>{qNum}.</label>
+              <label htmlFor={`q-key-${qNum}`}>{qNum}.</label>
               <select
+                id={`q-key-${qNum}`}
                 value={answers[qNum] || ''}
                 onChange={(e) => handleAnswerChange(qNum, e.target.value)}
               >
                 <option value="">-</option>
-                {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                {options.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
               </select>
             </div>
           ))}
         </div>
         <div className={styles.modalActions}>
-          <button onClick={saveAndClose} className={styles.primaryButton}>Guardar Clave</button>
-          <button onClick={onClose} className={styles.secondaryButton}>Cancelar</button>
+          <button type="button" onClick={onClose} className={styles.secondaryButton}>
+            Cancelar
+          </button>
+          <button type="button" onClick={saveAndClose} className={styles.primaryButton}>
+            Guardar Clave
+          </button>
         </div>
       </div>
     </div>
