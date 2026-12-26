@@ -134,7 +134,12 @@ function Dashboard() {
 
             <div className={styles.brandGroup}>
               <span className={styles.brandMark}>
-                <GraduationCap size={20} />
+                <img
+                  src="/favicon2.ico"
+                  alt="Logo"
+                  width={60}
+                  height={60}
+                />
               </span>
               <div className={styles.brandText}>
                 <h1 className={styles.dashboardTitle}>Aduni Vallejo</h1>
