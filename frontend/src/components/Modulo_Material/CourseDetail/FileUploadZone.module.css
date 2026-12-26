@@ -3,23 +3,17 @@
 .uploadCard {
   background: var(--color-bg-surface);
   border-radius: var(--border-radius-lg);
-  padding: 20px;
+  padding: 20px 22px;
   width: 100%;
 }
 
-.formContainer {
-  max-height: 85vh;
-  overflow-y: auto;
-  padding: 20px;
+.headerRow {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  background: var(--color-bg-surface);
-  border-radius: var(--border-radius-lg);
-}
-
-.header {
-  margin-bottom: 14px;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
 }
 
 .header h3 {
@@ -30,7 +24,41 @@
 
 .header p {
   color: var(--color-text-secondary);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.modeTabs {
+  display: inline-flex;
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.modeTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.modeTab:hover {
+  color: var(--color-text-primary);
+}
+
+.modeTabActive {
+  background: var(--color-accent-soft);
+  color: #fdba74;
 }
 
 .form {
@@ -43,7 +71,7 @@
   position: relative;
   border: 1.5px dashed var(--color-border);
   border-radius: var(--border-radius-lg);
-  padding: 26px 20px;
+  padding: 24px 20px;
   text-align: center;
   background: var(--color-background-dark);
   transition: border-color var(--transition-fast), background var(--transition-fast);
@@ -55,7 +83,8 @@
 }
 
 .hasFile {
-  border-color: rgba(34, 197, 94, 0.45);
+  border-color: rgba(34, 197, 94, 0.5);
+  background: rgba(34, 197, 94, 0.05);
 }
 
 .dragging {
@@ -72,24 +101,46 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   color: var(--color-text-secondary);
   font-size: 0.875rem;
 }
 
-.icon {
-  font-size: 1.85rem;
+.iconWrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.primaryDropText {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.secondaryDropText {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
 }
 
 .fileInfo {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   color: var(--color-text-primary);
   font-weight: 600;
+  word-break: break-word;
 }
 
 .fileInfo small {
   color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   font-weight: 400;
 }
 
@@ -103,12 +154,21 @@
   width: 28px;
   height: 28px;
   border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
 .removeBtn:hover {
   background: var(--color-error);
   color: #ffffff;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 12px;
 }
 
 .inputGroup {
@@ -119,23 +179,62 @@
 
 .inputGroup label {
   color: #cbd5e1;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 600;
 }
 
-.input {
+.input,
+.select {
   background: var(--color-background-dark);
   border: 1px solid var(--color-border);
   border-radius: var(--border-radius-md);
   height: 40px;
   padding: 0 12px;
   color: var(--color-text-primary);
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   outline: none;
+  transition: border-color var(--transition-fast);
 }
 
-.input:focus {
+.input:focus,
+.select:focus {
   border-color: var(--color-accent);
+}
+
+.progressBox {
+  background: var(--color-background-dark);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  padding: 10px 14px;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.progressHeader strong {
+  font-family: var(--font-mono);
+  color: #fdba74;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 7px;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent) 0%, #fb923c 100%);
+  border-radius: 999px;
+  transition: width 0.18s ease;
 }
 
 .error {
@@ -189,4 +288,10 @@
 .submit:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .metaGrid {
+    grid-template-columns: 1fr;
+  }
 }

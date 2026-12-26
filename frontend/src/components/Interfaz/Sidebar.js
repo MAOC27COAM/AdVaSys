@@ -100,12 +100,12 @@ function Sidebar({ userRole, isOpen, onClose }) {
                     <span>Configuración</span>
                   </NavLink>
                 </li>
-                <li>
+                {/* <li>
                   <NavLink to="/dashboard/backup" className={getNavLinkClass}>
                     <Database size={18} className={styles.navIcon} />
                     <span>Backup DB</span>
                   </NavLink>
-                </li>
+                </li> */}
               </ul>
             </div>
           )}

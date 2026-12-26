@@ -48,7 +48,6 @@ const getCourseById = async (req, res, next) => {
   try {
     const { courseId } = req.params;
     const roleName = getRoleName(req.user);
-    const course = await courseService.getCourseById(courseId);
 
     if (roleName === 'student') {
       await courseService.assertStudentCourseAccess(courseId, req.user.id);
@@ -56,6 +55,7 @@ const getCourseById = async (req, res, next) => {
       throw createHttpError(403, 'Tu rol no tiene permiso para consultar el detalle del curso.');
     }
 
+    const course = await courseService.getCourseById(courseId);
     res.status(200).json(course);
   } catch (error) {
     next(error);

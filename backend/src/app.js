@@ -70,8 +70,20 @@ const globalLimiter = rateLimit({
 app.use(globalLimiter);
 
 app.use(express.json());                            // Middleware nativo de Express para parsear el cuerpo de las peticiones entrantes con formato JSON.
-app.use('/uploads/course-covers', express.static(path.join(__dirname, '..', 'uploads', 'course-covers')));
-app.use('/uploads/profile-pictures', express.static(path.join(__dirname, '..', 'uploads', 'profile-pictures')));
+app.use(
+  '/uploads/course-covers',
+  express.static(path.join(__dirname, '..', 'uploads', 'course-covers'), {
+    maxAge: '7d',
+    etag: true,
+  })
+);
+app.use(
+  '/uploads/profile-pictures',
+  express.static(path.join(__dirname, '..', 'uploads', 'profile-pictures'), {
+    maxAge: '7d',
+    etag: true,
+  })
+);
 app.use('/uploads/attendance-sounds', express.static(path.join(__dirname, '..', 'uploads', 'attendance-sounds')));
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -107,7 +119,7 @@ app.use((err, req, res, next) => {
   if (err.name === 'MulterError') {
     if (err.code === 'LIMIT_FILE_SIZE') {
       return res.status(400).json({
-        error: 'El archivo excede el tamaño máximo permitido de 20 MB.',
+        error: 'El archivo excede el tamaño máximo permitido (50 MB).',
       });
     }
 

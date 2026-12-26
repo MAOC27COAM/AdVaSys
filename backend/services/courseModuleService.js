@@ -26,15 +26,44 @@ const parseCourseId = (courseId) => {
   return parsedId;
 };
 
-const courseBaseInclude = {
+const courseCatalogInclude = {
+  allowedModalities: true,
+  _count: {
+    select: {
+      materials: true,
+      classSessions: true,
+    },
+  },
+};
+
+const courseDetailInclude = {
   allowedModalities: true,
   materials: {
+    orderBy: { uploadedAt: 'desc' },
+    include: {
+      user: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+        },
+      },
+    },
+  },
+  classSessions: {
     select: {
       id: true,
-      name: true,
-      path: true,
-      mimeType: true,
-      uploadedAt: true,
+      dayOfWeek: true,
+      startTime: true,
+      endTime: true,
+      classroom: true,
+      teacher: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+        },
+      },
     },
   },
   _count: {
@@ -80,11 +109,11 @@ const buildCoursePayload = (courseData = {}, { isUpdate = false } = {}) => {
   return payload;
 };
 
-const ensureCourseExists = async (courseId) => {
+const ensureCourseExists = async (courseId, { includeDetails = true } = {}) => {
   const id = parseCourseId(courseId);
   const course = await prisma.course.findUnique({
     where: { id },
-    include: courseBaseInclude,
+    include: includeDetails ? courseDetailInclude : courseCatalogInclude,
   });
 
   if (!course) {
@@ -163,7 +192,7 @@ module.exports = {
     try {
       return await prisma.course.create({
         data: payload,
-        include: courseBaseInclude,
+        include: courseCatalogInclude,
       });
     } catch (error) {
       if (error.code === 'P2002') {
@@ -195,7 +224,7 @@ module.exports = {
       updated = await prisma.course.update({
         where: { id },
         data: payload,
-        include: courseBaseInclude,
+        include: courseCatalogInclude,
       });
     } catch (error) {
       if (error.code === 'P2025') {
@@ -215,11 +244,11 @@ module.exports = {
     return updated;
   },
 
-  getCourseById: async (courseId) => ensureCourseExists(courseId),
+  getCourseById: async (courseId, options) => ensureCourseExists(courseId, options),
 
   getAllCourses: async () => {
     const courses = await prisma.course.findMany({
-      include: courseBaseInclude,
+      include: courseCatalogInclude,
       orderBy: { title: 'asc' },
     });
     return courses.map((course) => ({
@@ -235,7 +264,7 @@ module.exports = {
           some: { modality },
         },
       },
-      include: courseBaseInclude,
+      include: courseCatalogInclude,
       orderBy: { title: 'asc' },
     });
     return courses.map((course) => ({

@@ -3,7 +3,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import FileUploadZone from './FileUploadZone';
 
 jest.mock('../../../services/courseService', () => ({
-  courseService: { uploadMaterial: jest.fn() },
+  courseService: {
+    uploadMaterial: jest.fn(),
+    createExternalMaterial: jest.fn(),
+  },
 }));
 
 const renderZone = (props = {}) =>
@@ -22,22 +25,35 @@ describe('FileUploadZone', () => {
     expect(screen.getByText('Formato no permitido.')).toBeInTheDocument();
   });
 
-  it('rechaza un archivo que supera el tamaño máximo', () => {
+  it('rechaza un archivo vacío (0 bytes)', () => {
     const { container } = renderZone();
     const input = container.querySelector('#fileInput');
-    const bigFile = new File([new ArrayBuffer(21 * 1024 * 1024)], 'grande.pdf', {
-      type: 'application/pdf',
+    const emptyFile = new File([], 'vacio.pdf', { type: 'application/pdf' });
+
+    fireEvent.change(input, { target: { files: [emptyFile] } });
+
+    expect(screen.getByText('El archivo seleccionado está vacío (0 bytes).')).toBeInTheDocument();
+  });
+
+  it('rechaza un archivo que supera el tamaño máximo de su formato', () => {
+    const { container } = renderZone();
+    const input = container.querySelector('#fileInput');
+    // Para imagen PNG el límite diferenciado es 10 MB
+    const bigImage = new File([new ArrayBuffer(11 * 1024 * 1024)], 'pizarra.png', {
+      type: 'image/png',
     });
 
-    fireEvent.change(input, { target: { files: [bigFile] } });
+    fireEvent.change(input, { target: { files: [bigImage] } });
 
-    expect(screen.getByText('El archivo excede los 20MB.')).toBeInTheDocument();
+    expect(
+      screen.getByText('El archivo excede los 10MB permitidos para PNG.')
+    ).toBeInTheDocument();
   });
 
   it('acepta un archivo soltado mediante drag & drop', () => {
     renderZone();
     const dropZone = screen.getByText('Seleccionar archivo').closest('div');
-    const file = new File(['pdf'], 'libro.pdf', { type: 'application/pdf' });
+    const file = new File(['pdf-content'], 'libro.pdf', { type: 'application/pdf' });
 
     fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
 

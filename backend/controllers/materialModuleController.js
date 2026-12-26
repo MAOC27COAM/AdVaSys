@@ -11,12 +11,16 @@ const uploadMaterial = async (req, res, next) => {
       courseId,
       userId: req.user.id,
       file: req.file,
+      name: req.body.name,
+      externalUrl: req.body.externalUrl,
       description: req.body.description,
       resource: req.body.resource,
     });
 
     res.status(201).json({
-      message: 'Material subido correctamente al almacenamiento local.',
+      message: req.file
+        ? 'Material subido correctamente al almacenamiento local.'
+        : 'Enlace educativo registrado correctamente.',
       material,
     });
   } catch (error) {
@@ -73,9 +77,24 @@ const streamMaterialFile = async (req, res, next) => {
     const { fileId } = req.params;
     const { file, absolutePath } = await materialService.streamMaterialFile(fileId, req.user);
 
+    const safeAsciiName = String(file.name || 'material').replace(/["\r\n]/g, '_');
+    const encodedUtf8Name = encodeURIComponent(file.name || 'material');
+
     res.setHeader('Content-Type', file.mimeType || 'application/octet-stream');
-    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(file.name)}"`);
-    res.sendFile(absolutePath);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    // Siempre inline: la descarga directa de materiales está deshabilitada por política académica
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="${safeAsciiName}"; filename*=UTF-8''${encodedUtf8Name}`
+    );
+
+    res.sendFile(absolutePath, {
+      acceptRanges: true,
+      cacheControl: false,
+      etag: true,
+      lastModified: true,
+    });
   } catch (error) {
     next(error);
   }

@@ -41,7 +41,12 @@ function Login() {
         <div className={styles.formBox}>
           <div className={styles.brandHeader}>
             <div className={styles.brandIcon}>
-              <GraduationCap size={28} />
+              <img
+                  src="/favicon21.ico"
+                  alt="Logo"
+                  width={100}
+                  height={100}
+                />
             </div>
             <h1 className={styles.brandTitle}>Aduni Vallejo</h1>
             <p className={styles.brandSubtitle}>Intranet Académica Institucional</p>

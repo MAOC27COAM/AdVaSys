@@ -63,8 +63,15 @@ function CourseModule() {
   }, []);
 
   useEffect(() => {
-    fetchCourses();
-  }, [fetchCourses]);
+    if (!isValidCourseId) {
+      fetchCourses();
+    }
+  }, [fetchCourses, isValidCourseId]);
+
+  const selectedCoursePreview = useMemo(
+    () => (isValidCourseId ? courses.find((c) => Number(c.id) === activeCourseId) || null : null),
+    [courses, isValidCourseId, activeCourseId]
+  );
 
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -129,6 +136,7 @@ function CourseModule() {
     return (
       <CourseDetail
         courseId={activeCourseId}
+        initialCourse={selectedCoursePreview}
         userRole={userRole}
         onBack={handleBack}
       />
