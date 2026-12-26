@@ -135,7 +135,7 @@ function Dashboard() {
             <div className={styles.brandGroup}>
               <span className={styles.brandMark}>
                 <img
-                  src="/favicon2.ico"
+                  src="/favicon21.ico"
                   alt="Logo"
                   width={60}
                   height={60}
