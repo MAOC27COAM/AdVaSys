@@ -1,0 +1,131 @@
+NUEVOS REQUERIMIENTOS para el sistema académico:
+
+
+
+-- agregar un nuevo modulo de "información " <-> en la que funcione para subir noticias y informar. visualización tipo faceboock 
+	- en esta cada alumno peda comentar la publicaciones realizadas tanto por el matriculador como por profesores  	administradores
+
+
+
+PUNTOS 
+-Buscar toda la informacion posible para poder hacer uso de la api para poder mandar mensaje en whatsapp
+-aprender mas sobre toda la ducumnetacion de oci(infraestructura cloud oracle),
+-ver cuanto al dia tenemos que usar mínimo para que no se paralice el servicio de Oracle 
+	- Ver si entra como alternativa el agregar un servicio que consuma los recursos de Oracle para que no paralice 	lo central
+
+-Ver si cada cierto tiempo se tiene que limpiar datos, 
+
+
+
+
+TAREAS ECHAS
+--agregar mas componenentes de visualización de datos de matricula
+--Que se pueda ver los números de los padres tanto en el modulo de Usuarios y el modulo de asistencia y ese pueda ser copiable
+--que se pueda reaperturar una sesión de asistencia
+-corregir el modulo de cursos que esta no esta funcionando correctamente
+
+
+
+ssh -i "C:\BIBLIOTECA\INTRANET VALLEJO\CONFIGURACION_OCI\ssh-key-2026-08-20 (2).key" ubuntu@146.181.54.142
+ 
+
+
+Comandos para Configuración, Despliegue y Mantenimiento
+1. Sincronización de Código (Git en OCI)
+Bash
+# Navegar al directorio del proyecto
+cd ~/AdVaSys
+
+# Descartar cambios locales si hay conflicto en el servidor
+git checkout deploy/docker-compose.beta.yml
+
+# Obtener la última versión desde GitHub
+git pull origin main
+2. Gestión de Contenedores (Docker Compose)
+Bash
+# Reconstruir y levantar todos los servicios en segundo plano
+docker compose -f deploy/docker-compose.beta.yml up -d --build
+
+# Reconstruir únicamente el contenedor del backend
+docker compose -f deploy/docker-compose.beta.yml up -d --build backend
+
+# Reiniciar únicamente la base de datos
+docker compose -f deploy/docker-compose.beta.yml restart db
+
+# Consultar el estado de salud y puertos de los contenedores
+docker compose -f deploy/docker-compose.beta.yml ps
+3. Base de Datos y Migraciones (Prisma ORM)
+Bash
+# --- EN TU PC (Desarrollo Local) ---
+# Generar la migración tras cambiar schema.prisma
+npx prisma migrate dev --name descripcion_del_cambio
+git add .
+git commit -m "feat: actualizacion de esquema db"
+git push origin main
+
+# --- EN SERVIDOR OCI (Producción) ---
+# Aplicar migraciones pendientes
+docker compose -f deploy/docker-compose.beta.yml exec backend npx prisma migrate deploy
+
+# Verificar estado de sincronización del esquema
+docker compose -f deploy/docker-compose.beta.yml exec backend npx prisma migrate status
+
+# Poblar datos iniciales (Seed) si la BD está vacía
+docker compose -f deploy/docker-compose.beta.yml exec backend npx prisma db seed
+4. Diagnóstico, Logs y Rendimiento
+Bash
+# Ver las últimas 50 líneas de registro del backend
+docker compose -f deploy/docker-compose.beta.yml logs --tail=50 backend
+
+# Ver las últimas 50 líneas de registro de la base de datos
+docker compose -f deploy/docker-compose.beta.yml logs --tail=50 db
+
+# Revisar espacio disponible en el disco duro de la VM
+df -h
+
+# Monitorear consumo de RAM y CPU en tiempo real por contenedor
+docker stats
+
+# Limpiar caché de compilación e imágenes antiguas no utilizadas de Docker
+docker system prune -af
+Resumen de Problemas Presentados y Soluciones
+1. Error de CORS / Status 500 al Iniciar Sesión desde el Túnel
+Síntoma: Al ingresar a través del dominio [https://sistema.adunivallejoacademi.com](https://sistema.adunivallejoacademi.com), el login fallaba devolviendo el mensaje { "error": "Origen no permitido por CORS: [https://sistema.adunivallejoacademi.com](https://sistema.adunivallejoacademi.com)" }.
+
+Causa: El middleware de Express en el backend no tenía registrado el dominio HTTPS de Cloudflare en la variable de entorno CORS_ORIGINS.
+
+Solución: Se actualizó la variable en deploy/docker-compose.beta.yml agregando explícitamente el origen [https://sistema.adunivallejoacademi.com](https://sistema.adunivallejoacademi.com) y se reconstruyó el backend.
+
+2. Bloqueo al ejecutar git pull en la Máquina Virtual
+Síntoma: Git abortaba la actualización con el mensaje Your local changes to the following files would be overwritten by merge: deploy/docker-compose.beta.yml.
+
+Causa: El archivo de Docker Compose había sido editado manualmente directo en la terminal del servidor, generando un conflicto de versiones locales sin guardar.
+
+Solución: Se restauró la versión rastreada usando git checkout deploy/docker-compose.beta.yml para limpiar los cambios locales y se procedió con git pull origin main.
+
+3. Fallo en la Base de Datos (container db is unhealthy)
+Síntoma: El comando docker compose up fallaba indicando que el servicio backend no podía iniciar porque la dependencia db estaba marcada como unhealthy.
+
+Causa: La etiqueta de imagen no tenía versión fija (postgres:alpine o similar), lo que provocó que Docker descargara PostgreSQL 18+. El volumen persistente existente en el disco había sido creado originalmente con PostgreSQL 16, generando incompatibilidad directa.
+
+Solución: Se fijó la versión en deploy/docker-compose.beta.yml especificando la etiqueta exacta image: postgres:16-alpine.
+
+
+
+
+
+para actualizar el servicio de cloudflared
+verificar si esta en una instancia de Docker  o intalado ativamente 
+Comandos en caso de que la instalación sea nativa
+-cloudflared -- versión - para ver que versión se tiene
+-sudo systemactl status cloudflared - para supogno yo ver el estado en la que se encuentra el servicio 
+
+Comandos para actualizar el servicio 
+# 1. Descargar el paquete oficial más reciente para Linux ARM64
+curl -L --output cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64.deb
+
+# 2. Instalar / actualizar el paquete
+sudo dpkg -i cloudflared.deb
+
+# 3. Reiniciar el servicio del túnel para aplicar los cambios
+sudo systemctl restart cloudflared
